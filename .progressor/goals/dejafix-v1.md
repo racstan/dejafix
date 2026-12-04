@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [/] Scaffold the package ^t1
+- [x] Scaffold the package ^t1
   - summary: Repo, TypeScript/Node 20 setup copied from Progressor, shared entry types.
   - code: `package.json`
   - code: `tsconfig.json`
@@ -10,12 +10,20 @@
   - code: `vitest.config.ts`
   - code: `scripts/build-ui.mjs`
   - code: `src/types.ts`
+  - code: `test/setup.ts`
+  - code: `CLAUDE.md`
+  - code: `LICENSE.md`
+  - commits: fb49682
+  - branch: main
+  - tests: typecheck clean
   - estimate: 30m
-  - timing since: 2026-12-04T10:24:48.079Z
+  - time spent: 3m
   - started: 2026-12-04T10:24:48.079Z
+  - finished: 2026-12-04T10:27:28.181Z
   - added: 2026-12-04T10:24:44.178Z by AI
-  - updated: 2026-12-04T10:24:48.080Z by AI
-- [ ] Core library: store, normalize, match, redact, dedupe ^t2
+  - updated: 2026-12-04T10:27:28.454Z by AI
+- [/] Core library: store, normalize, match, redact, dedupe ^t2
+  - state: with a helper
   - summary: Markdown entry format with round-trip, project/global stores, error normalization, fuzzy ranking, secret redaction, duplicate detection, use log; with tests.
   - code: `src/entry.ts`
   - code: `src/store.ts`
@@ -25,9 +33,15 @@
   - code: `src/dedupe.ts`
   - code: `src/usage.ts`
   - code: `test/`
+  - helper: Sonnet
+  - helper branch: t2-core-mcp-cli
   - estimate: 3h
+  - timing since: 2026-12-04T10:27:28.183Z
+  - started: 2026-12-04T10:27:28.183Z
   - added: 2026-12-04T10:24:44.178Z by AI
-- [ ] MCP server and CLI ^t3
+  - updated: 2026-12-04T10:27:28.183Z by AI
+- [/] MCP server and CLI ^t3
+  - state: with a helper
   - summary: lookup, propose_fix, record_use tools; CLI init/dashboard/lookup/add/review/list/stats; init prints MCP snippets and can add a Claude Code PostToolUse hook.
   - code: `src/server.ts`
   - code: `src/cli.ts`
@@ -35,8 +49,13 @@
   - code: `src/commands/`
   - code: `src/hook.ts`
   - code: `test/`
+  - helper: Sonnet
+  - helper branch: t2-core-mcp-cli
   - estimate: 2h 30m
+  - timing since: 2026-12-04T10:27:28.183Z
+  - started: 2026-12-04T10:27:28.183Z
   - added: 2026-12-04T10:24:44.178Z by AI
+  - updated: 2026-12-04T10:27:28.183Z by AI
 - [ ] Dashboard server and API ^t4
   - summary: Node http server on localhost only, JSON routes for entries/review/search/stats/stale, server-sent events on file changes; route tests.
   - code: `src/dashboard/http.ts`
@@ -61,3 +80,12 @@
   - summary: Fresh repo: init, MCP lookup/propose/record, dashboard review, full test suite, Windows paths.
   - estimate: 1h
   - added: 2026-12-04T10:24:44.178Z by AI
+
+## Decisions
+
+- MIT license (open source), unlike Progressor's noncommercial license. ^c1
+  - added: 2026-12-04T10:27:28.459Z by AI
+- Dashboard default port 4848 (Progressor uses 4747); DEJAFIX_PORT overrides. ^c2
+  - added: 2026-12-04T10:27:28.463Z by AI
+- Entries live directly in .dejafix/<id>.md; logs in .dejafix/log/ (gitignored). Merged entries are retired with merged_into, not deleted. ^c3
+  - added: 2026-12-04T10:27:28.468Z by AI

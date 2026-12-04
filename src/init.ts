@@ -51,7 +51,13 @@ export function hookCommand(platform: Platform): string {
   return platform === "win32" ? `cmd /c npx -y ${HOOK_MARK}` : `npx -y ${HOOK_MARK}`;
 }
 
-/** Adds the PostToolUse Bash hook to settings JSON text. Existing settings and hooks are kept; running it twice changes nothing. */
+/**
+ * The Claude Code events the hook runs on: PostToolUse, and PostToolUseFailure, which Claude Code
+ * sends instead when the Bash tool itself reports the failure.
+ */
+export const HOOK_EVENTS = ["PostToolUse", "PostToolUseFailure"] as const;
+
+/** Adds the Bash hook for each of HOOK_EVENTS to settings JSON text. Existing settings and hooks are kept; running it twice changes nothing. */
 export function mergeHook(settingsText: string | undefined, platform: Platform): { text: string; changed: boolean } {
   let settings: Record<string, any> = {};
   if (settingsText?.trim()) {
@@ -60,10 +66,15 @@ export function mergeHook(settingsText: string | undefined, platform: Platform):
     settings = parsed;
   }
   const hooks = (settings.hooks && typeof settings.hooks === "object" ? settings.hooks : (settings.hooks = {})) as Record<string, any>;
-  const post: any[] = Array.isArray(hooks.PostToolUse) ? hooks.PostToolUse : (hooks.PostToolUse = []);
-  const present = post.some((g) => Array.isArray(g?.hooks) && g.hooks.some((h: any) => typeof h?.command === "string" && h.command.includes(HOOK_MARK)));
-  if (present) return { text: settingsText ?? "", changed: false };
-  post.push({ matcher: "Bash", hooks: [{ type: "command", command: hookCommand(platform) }] });
+  let changed = false;
+  for (const event of HOOK_EVENTS) {
+    const list: any[] = Array.isArray(hooks[event]) ? hooks[event] : (hooks[event] = []);
+    const present = list.some((g) => Array.isArray(g?.hooks) && g.hooks.some((h: any) => typeof h?.command === "string" && h.command.includes(HOOK_MARK)));
+    if (present) continue;
+    list.push({ matcher: "Bash", hooks: [{ type: "command", command: hookCommand(platform) }] });
+    changed = true;
+  }
+  if (!changed) return { text: settingsText ?? "", changed: false };
   return { text: `${JSON.stringify(settings, null, 2)}\n`, changed: true };
 }
 

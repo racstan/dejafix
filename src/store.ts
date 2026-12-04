@@ -56,8 +56,6 @@ error text (\`dejafix lookup "<error>"\`). Commit this folder so the whole team 
 - Each \`<id>.md\` has the symptoms (error text), the cause and the fix.
 - New entries start as "proposed" until a person approves them (\`dejafix review\`).
 - \`log/\` holds local usage logs and is git-ignored.
-
-More: https://github.com/dejafix/dejafix
 `;
 
 /** Creates the folder, log/, a .gitignore for log/ and a short README. Safe to run again. */

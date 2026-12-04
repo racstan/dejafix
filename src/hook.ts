@@ -1,4 +1,4 @@
-// `dejafix hook post-bash`: Claude Code's PostToolUse hook. Reads the hook JSON, and when a Bash
+// `dejafix hook post-bash`: Claude Code's PostToolUse / PostToolUseFailure hook. Reads the hook JSON, and when a Bash
 // command failed and the runbook knows the error, returns JSON that adds the fix to the agent's
 // context. Defensive by design: bad input, no match or any exception means no output, never a
 // failure. No version checks, so it stays fast.
@@ -16,13 +16,15 @@ const text = (v: unknown): string => (typeof v === "string" ? v : "");
 export function runHook(rawInput: string, service: Service = new Service()): string | undefined {
   try {
     const input = asObject(JSON.parse(rawInput));
+    const event = input.hook_event_name === "PostToolUseFailure" ? "PostToolUseFailure" : "PostToolUse";
     const resp = input.tool_response;
     const r = asObject(resp);
     let stdout = text(r.stdout) || (typeof resp === "string" ? resp : "");
-    let stderr = text(r.stderr);
+    // PostToolUseFailure carries the failure as `error` rather than a tool_response.
+    const stderr = [text(r.stderr), text(input.error)].filter(Boolean).join("\n");
     if (!stdout && !stderr && typeof r.output === "string") stdout = r.output;
     const code = [r.exit_code, r.exitCode, r.returncode, r.code, r.status].find((c) => typeof c === "number") as number | undefined;
-    const failed = (code !== undefined && code !== 0) || r.is_error === true || r.interrupted === true || (stderr.trim() !== "" && hasErrorLines(stderr));
+    const failed = (code !== undefined && code !== 0) || r.is_error === true || r.interrupted === true || event === "PostToolUseFailure" || (stderr.trim() !== "" && hasErrorLines(stderr));
     if (!failed) return undefined;
     const query = `${stderr}\n${stdout.slice(-TAIL)}`.trim().slice(-TAIL * 2);
     if (!query) return undefined;
@@ -33,7 +35,7 @@ export function runHook(rawInput: string, service: Service = new Service()): str
       lines.push(`- ${e.title} (id: ${e.id}${e.scope === "global" ? ", scope: global" : ""})`, `  Fix: ${e.fix.trim().replace(/\n/g, "\n  ")}`);
     }
     lines.push('If a fix works, call the dejafix record_use tool with its id.');
-    return JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: lines.join("\n") } });
+    return JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: lines.join("\n") } });
   } catch {
     return undefined;
   }

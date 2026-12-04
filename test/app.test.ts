@@ -114,6 +114,7 @@ describe("init planning", () => {
     expect(s.hooks.Stop).toEqual([]);
     expect(s.hooks.PostToolUse).toHaveLength(2);
     expect(s.hooks.PostToolUse[1]).toEqual({ matcher: "Bash", hooks: [{ type: "command", command: "npx -y dejafix hook post-bash" }] });
+    expect(s.hooks.PostToolUseFailure).toEqual([{ matcher: "Bash", hooks: [{ type: "command", command: "npx -y dejafix hook post-bash" }] }]);
     const b = mergeHook(a.text, "linux");
     expect(b.changed).toBe(false);
     expect(JSON.parse(mergeHook(undefined, "win32").text).hooks.PostToolUse[0].hooks[0].command).toBe("cmd /c npx -y dejafix hook post-bash");
@@ -132,7 +133,7 @@ describe("init planning", () => {
     const io = fakeIO();
     expect(await runInitCommand(["--yes", "--hook"], io, "linux")).toBe(0);
     expect(readFileSync(join(tmp, ".dejafix", ".gitignore"), "utf8")).toBe("log/\n");
-    expect(JSON.parse(readFileSync(join(tmp, ".claude", "settings.json"), "utf8")).hooks.PostToolUse).toHaveLength(1);
+    expect(JSON.parse(readFileSync(join(tmp, ".claude", "settings.json"), "utf8")).hooks.PostToolUseFailure).toHaveLength(1);
     expect(io.outs.join("\n")).toContain("claude mcp add dejafix -- npx -y dejafix");
     const other = join(tmp, "other");
     mkdirSync(other);
@@ -152,6 +153,12 @@ describe("hook", () => {
     expect(j.hookSpecificOutput.hookEventName).toBe("PostToolUse");
     expect(j.hookSpecificOutput.additionalContext).toContain("npx kill-port 3000");
     expect(j.hookSpecificOutput.additionalContext).toContain("port-already-in-use");
+  });
+  it("answers a PostToolUseFailure event from its error text", () => {
+    const input = JSON.stringify({ hook_event_name: "PostToolUseFailure", tool_name: "Bash", tool_input: { command: "npm start" }, error: "Exit code 1\nError: listen EADDRINUSE: address already in use :::3000" });
+    const j = JSON.parse(runHook(input, svc)!);
+    expect(j.hookSpecificOutput.hookEventName).toBe("PostToolUseFailure");
+    expect(j.hookSpecificOutput.additionalContext).toContain("npx kill-port 3000");
   });
   it("works from stderr alone when there is no exit code", () => {
     expect(runHook(failing("Error: listen EADDRINUSE: address already in use :::3000"), svc)).toBeTruthy();
