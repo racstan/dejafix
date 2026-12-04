@@ -1,0 +1,64 @@
+# dejafix architecture
+
+Everything goes through `src/service.ts`; the MCP server, CLI, hook and (later) dashboard are thin
+callers. Shared types live in `src/types.ts`.
+
+## entry.ts
+One entry = one Markdown file: YAML-subset frontmatter, then `## Cause`, `## Fix`, optional `## Notes`.
+Hand-written parser/serializer (no YAML library). Strings are written plain only when they use boring
+characters; anything else (colons followed by space, `#`, quotes, backslashes, leading `-`, numbers,
+`null`) is double-quoted with `\\ \" \n \r \t` escapes. Output is stable, so
+`serialize(parse(serialize(e))) === serialize(e)`. Parsing accepts CRLF, BOM, single-quoted strings,
+missing Notes and extra blank lines; it throws on a missing id or title. Section headings inside code
+fences are ignored.
+
+## store.ts
+`projectRoot(cwd)`: nearest ancestor with `.dejafix/`, else `.dejafix` beside the nearest `.git`, else under
+cwd. `globalRoot()`: `$DEJAFIX_HOME` or `~/.dejafix`. `Store` reads/writes `<root>/<id>.md`
+(atomic: temp file + rename), skips `README.md` and files that do not parse (collected in
+`store.problems`), and keeps `log/lookups.jsonl` and `log/uses.jsonl`. Reading never creates a folder; a
+missing root is empty. Logs are only appended where the root already exists. `ensureRoot` adds `log/`, a
+`.gitignore` with `log/`, and a README.
+
+## normalize.ts
+`normalizeError` makes errors comparable across machines: ANSI stripped; URLs, paths (Windows, UNC,
+POSIX, `~/`, `./`, `src/a.ts`), IPs, ports, times/dates/durations, UUIDs, long hex (needs a digit),
+`pid N` are replaced by placeholders; `:12:5` removed; whitespace collapsed; lowercased. A path becomes
+`<path>` whole, file name included. Error codes and HTTP statuses are kept. `errorLines` picks the lines
+that look like errors (max 10, deduped after normalizing, stack frames skipped), falling back to the
+first lines.
+
+## match.ts
+Each symptom (and the title, x0.9) is compared with the whole query and each error line. Scores: regex
+symptom `/.../flags` on raw or normalized query = 1.0; containment (needs token weight >= 2) =
+0.8 + 0.15 x length ratio; otherwise 0.6 x weighted token overlap (0.7 coverage + 0.3 Jaccard) + 0.4 x
+trigram Dice. Token weights: placeholders 0.15, stopwords 0.2, error codes (`eaddrinuse`, `401`) 3,
+others by length. Default minScore 0.35, limit 5. Ties: approved first, then use_count, then last_used.
+Retired entries never match.
+
+## redact.ts
+Known secret shapes become `[REDACTED:<kind>]` (keys, tokens, JWTs, Bearer/Basic, `key=value` /
+`key: value` / JSON / env assignments for password, secret, token, api key; connection strings keep
+scheme and host; emails). Then any remaining token of 32+ chars with lower+upper+digit and Shannon entropy
+above 4.0 sets `refused` (naming only its first and last 4 characters). Pure-hex strings (SHAs,
+`sha256:` digests) are hashes: left alone. `redactEntry` runs over every text field.
+
+## dedupe.ts, versions.ts
+`findDuplicates` runs the candidate's symptoms and title through `rank` (threshold 0.6). `versions.ts`
+asks known tools for `--version` (3 s, cached, failures skipped) and `staleness` flags entries unused for
+90 days (or never used since creation) or found on a different major version.
+
+## service.ts
+`lookup` (approved only unless asked; logs a redacted, normalized query in each root that has entries),
+`propose`/`add` (redact, refuse, duplicate check unless `force`, then save), `recordUse`, `stats`, `stale`.
+
+## server.ts, serve.ts
+MCP over stdio, three one-line tools: `lookup`, `propose_fix`, `record_use`. `found_by` defaults to
+`agent:<clientInfo.name>`.
+
+## cli.ts, commands/, init.ts, hook.ts
+`cli.ts` lazy-imports one module per subcommand. Commands are `run*Command(args, io)` returning an exit
+code (`lookup`: 0 match, 2 none, 1 usage). `init.ts` is pure planning (snippets per platform, hook merge
+into `.claude/settings.json`, idempotent); `initCommand.ts` shows the plan, asks once, applies it.
+`hook.ts` handles Claude Code's PostToolUse JSON: only on failure, approved entries, limit 3, never throws.
+`dashboardCommand.ts` is a stub for the dashboard work.

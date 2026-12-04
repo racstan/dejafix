@@ -45,6 +45,11 @@ export function normalizeError(raw: string): string {
 const ERRORISH =
   /error|failed|failure|fatal|exception|denied|refused|not found|cannot|can't|unable|invalid|unauthori[sz]ed|forbidden|timed? ?out|\bE[A-Z]{3,}\b|\b[45]\d\d\b|\bERR!|panic|abort/i;
 
+/** True when at least one line of the output looks like an error (unlike errorLines, no fallback). */
+export function hasErrorLines(raw: string): boolean {
+  return raw.replace(ANSI, "").split(/\r?\n/).some((l) => ERRORISH.test(l));
+}
+
 /** The lines of multi-line output that look like errors: deduped (after normalizing), at most 10. */
 export function errorLines(raw: string): string[] {
   const lines = raw
