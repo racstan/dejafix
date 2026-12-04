@@ -1,0 +1,53 @@
+{
+  "name": "dejafix",
+  "version": "0.1.0",
+  "description": "Déjà fix: a team-owned runbook of known problems and fixes, looked up by symptom. For AI coding agents and the people who work with them.",
+  "author": "Rachit Asthana",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "dejafix": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-ui.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/cli.js",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "dev:ui": "node scripts/build-ui.mjs --watch"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agent",
+    "runbook",
+    "troubleshooting",
+    "known-issues",
+    "claude-code",
+    "cursor"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.5"
+  }
+}

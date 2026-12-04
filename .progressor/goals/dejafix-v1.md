@@ -1,0 +1,63 @@
+# Build dejafix v1
+
+## Tasks
+
+- [/] Scaffold the package ^t1
+  - summary: Repo, TypeScript/Node 20 setup copied from Progressor, shared entry types.
+  - code: `package.json`
+  - code: `tsconfig.json`
+  - code: `tsconfig.build.json`
+  - code: `vitest.config.ts`
+  - code: `scripts/build-ui.mjs`
+  - code: `src/types.ts`
+  - estimate: 30m
+  - timing since: 2026-12-04T10:24:48.079Z
+  - started: 2026-12-04T10:24:48.079Z
+  - added: 2026-12-04T10:24:44.178Z by AI
+  - updated: 2026-12-04T10:24:48.080Z by AI
+- [ ] Core library: store, normalize, match, redact, dedupe ^t2
+  - summary: Markdown entry format with round-trip, project/global stores, error normalization, fuzzy ranking, secret redaction, duplicate detection, use log; with tests.
+  - code: `src/entry.ts`
+  - code: `src/store.ts`
+  - code: `src/normalize.ts`
+  - code: `src/match.ts`
+  - code: `src/redact.ts`
+  - code: `src/dedupe.ts`
+  - code: `src/usage.ts`
+  - code: `test/`
+  - estimate: 3h
+  - added: 2026-12-04T10:24:44.178Z by AI
+- [ ] MCP server and CLI ^t3
+  - summary: lookup, propose_fix, record_use tools; CLI init/dashboard/lookup/add/review/list/stats; init prints MCP snippets and can add a Claude Code PostToolUse hook.
+  - code: `src/server.ts`
+  - code: `src/cli.ts`
+  - code: `src/initCommand.ts`
+  - code: `src/commands/`
+  - code: `src/hook.ts`
+  - code: `test/`
+  - estimate: 2h 30m
+  - added: 2026-12-04T10:24:44.178Z by AI
+- [ ] Dashboard server and API ^t4
+  - summary: Node http server on localhost only, JSON routes for entries/review/search/stats/stale, server-sent events on file changes; route tests.
+  - code: `src/dashboard/http.ts`
+  - code: `src/dashboard/routes.ts`
+  - code: `src/dashboard/routes/`
+  - code: `src/dashboard/watch.ts`
+  - code: `test/`
+  - estimate: 2h
+  - added: 2026-12-04T10:24:44.178Z by AI
+- [ ] Dashboard UI ^t5
+  - summary: React 19 pages in Progressor's look: Home, Review queue, Search, Entry, Add, Stale; project/global switch, light/dark.
+  - code: `src/ui/`
+  - estimate: 4h
+  - added: 2026-12-04T10:24:44.178Z by AI
+- [ ] README, docs, screenshots, demo GIF ^t6
+  - summary: README with screenshots, MCP snippets and example entry; docs/ folder like Progressor's.
+  - code: `README.md`
+  - code: `docs/`
+  - estimate: 1h 30m
+  - added: 2026-12-04T10:24:44.178Z by AI
+- [ ] End-to-end check ^t7
+  - summary: Fresh repo: init, MCP lookup/propose/record, dashboard review, full test suite, Windows paths.
+  - estimate: 1h
+  - added: 2026-12-04T10:24:44.178Z by AI
