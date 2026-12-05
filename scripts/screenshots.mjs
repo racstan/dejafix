@@ -4,7 +4,7 @@
 //
 //   node scripts/screenshots.mjs http://localhost:4895 docs/media [path-to-browser]
 //
-// Writes home.png, review.png, search.png, entry.png, dark.png and demo.gif (needs ffmpeg on PATH).
+// Writes home.png, review.png, search.png, entry.png, projects.png, dark.png and demo.gif (needs ffmpeg on PATH).
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -124,6 +124,8 @@ try {
   await shot("search.png");
   await go("/entry/project/port-already-in-use-eaddrinuse");
   await shot("entry.png");
+  await go("/projects");
+  await shot("projects.png");
   await theme("dark");
   await go("/review");
   await shot("dark.png");

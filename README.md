@@ -99,6 +99,10 @@ With `dejafix init --hook`, Claude Code runs a lookup itself whenever a Bash com
 
 `npx dejafix dashboard` opens it in your browser. It updates by itself when files change, and switches between the project runbook, the global one or both.
 
+**One dashboard for all your projects.** Every project where you run `dejafix init` (or where your AI app uses dejafix) joins the list, and the one dashboard at http://localhost:4660 shows them all: switch from the sidebar or the top bar, or see every project at a glance on **All projects**. Running `npx dejafix dashboard` in another project opens it in the dashboard that is already running, instead of starting a second one.
+
+![All projects: a card for each project with its counts, and the global runbook they share](docs/media/projects.png)
+
 | | |
 | --- | --- |
 | ![Home: counts, most-used fixes, recent lookups and the problems seen most this week](docs/media/home.png) | ![Review queue: a fix an agent proposed, with Approve, Edit and Reject](docs/media/review.png) |
