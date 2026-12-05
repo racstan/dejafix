@@ -1,4 +1,9 @@
-<h1 align="center">dejafix</h1>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.png">
+    <img src="docs/brand/logo.png" alt="dejafix" width="300">
+  </picture>
+</p>
 
 <p align="center"><b>Déjà fix: "we've seen this error before."</b><br>
 A team-owned runbook of known problems and their fixes, looked up by error text, for AI coding agents and the people who work with them.</p>
