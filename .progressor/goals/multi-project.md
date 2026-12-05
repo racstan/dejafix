@@ -2,41 +2,57 @@
 
 ## Tasks
 
-- [/] Project registry ^t1
-  - state: with a helper
+- [x] Project registry ^t1
   - summary: ~/.dejafix/projects.json (DEJAFIX_REGISTRY overrides) lists project folders with a stable id (folder name + short path hash), copied from Progressor's registry.ts; case-insensitive paths on Windows; remove and hide.
   - code: `src/registry.ts`
   - code: `src/types.ts`
   - code: `test/registry.test.ts`
   - helper: Sonnet
+  - commits: e8fcf87 e95b604
+  - branch: main
+  - tests: 138 passed
   - estimate: 1h
-  - timing since: 2026-12-05T03:31:14.883Z
+  - time spent: 6m
   - started: 2026-12-05T03:31:14.883Z
+  - finished: 2026-12-05T03:36:54.299Z
   - added: 2026-12-05T03:17:53.277Z by AI
-  - updated: 2026-12-05T03:31:14.884Z by AI
-- [ ] Register projects automatically ^t2
+  - updated: 2026-12-05T03:36:54.544Z by AI
+- [x] Register projects automatically ^t2
   - summary: dejafix init, the MCP server's start and dejafix dashboard add the current project to the registry; folders whose .dejafix is gone drop out of the list.
   - code: `src/initCommand.ts`
   - code: `src/serve.ts`
   - code: `src/dashboardCommand.ts`
+  - branch: main
   - estimate: 45m
+  - finished: 2026-12-05T03:36:54.299Z
   - added: 2026-12-05T03:17:53.277Z by AI
-- [ ] Dashboard serves many projects ^t3
+  - updated: 2026-12-05T03:36:54.674Z by AI
+- [x] Dashboard serves many projects ^t3
   - summary: One Service per project plus the shared global runbook; API routes take a project id; /api/projects lists them with counts; watcher and SSE cover every project root; the same localhost, Host, token and Origin checks.
   - code: `src/dashboard/http.ts`
   - code: `src/dashboard/routes.ts`
   - code: `src/dashboard/routes/*.ts`
   - code: `src/dashboard/watch.ts`
   - code: `test/dashboard.test.ts`
+  - code: `src/dashboard/projects.ts`
+  - code: `src/dashboard/routes/projects.ts`
+  - code: `test/projects.test.ts`
+  - branch: main
   - estimate: 2h 30m
+  - finished: 2026-12-05T03:36:54.300Z
   - added: 2026-12-05T03:17:53.277Z by AI
-- [ ] Reuse a running dashboard ^t4
+  - updated: 2026-12-05T03:36:54.805Z by AI
+- [x] Reuse a running dashboard ^t4
   - summary: dejafix dashboard first checks whether a dejafix dashboard already answers on the port (by /api/info identity); if so it registers this project and opens its page there instead of starting a second server.
   - code: `src/dashboardCommand.ts`
   - code: `src/dashboard/http.ts`
+  - branch: main
   - estimate: 1h
+  - finished: 2026-12-05T03:36:54.300Z
   - added: 2026-12-05T03:17:53.277Z by AI
-- [ ] Project switcher and All projects home ^t5
+  - updated: 2026-12-05T03:36:54.943Z by AI
+- [/] Project switcher and All projects home ^t5
+  - state: with a helper
   - summary: Progressor-style: projects list in the sidebar with letter tiles and review counts, a project picker in the top bar, URLs /p/<id>/..., an All projects page with each project's counts, and search across all projects; remove a project from the list.
   - code: `src/ui/App.tsx`
   - code: `src/ui/route.ts`
@@ -44,8 +60,12 @@
   - code: `src/ui/ProjectsPage.tsx`
   - code: `src/ui/styles.css`
   - code: `test/ui.test.ts`
+  - helper: Sonnet
   - estimate: 3h
+  - timing since: 2026-12-05T03:36:54.300Z
+  - started: 2026-12-05T03:36:54.301Z
   - added: 2026-12-05T03:17:53.277Z by AI
+  - updated: 2026-12-05T03:36:54.301Z by AI
 - [ ] Docs, screenshots and hand check ^t6
   - summary: Document the project list and the reuse behaviour, regenerate screenshots with two sample projects, and check every page in light, dark and phone width.
   - code: `README.md`
