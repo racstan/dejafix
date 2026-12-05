@@ -50,6 +50,7 @@ asks known tools for `--version` (3 s, cached, failures skipped) and `staleness`
 
 ## service.ts
 `lookup` (approved only unless asked; logs a redacted, normalized query in each root that has entries),
+`update` (redact every text field, refuse writes nothing; `log: false` on `lookup` skips the lookup log),
 `propose`/`add` (redact, refuse, duplicate check unless `force`, then save), `recordUse`, `stats`, `stale`.
 
 ## server.ts, serve.ts
@@ -61,4 +62,24 @@ MCP over stdio, three one-line tools: `lookup`, `propose_fix`, `record_use`. `fo
 code (`lookup`: 0 match, 2 none, 1 usage). `init.ts` is pure planning (snippets per platform, hook merge
 into `.claude/settings.json`, idempotent); `initCommand.ts` shows the plan, asks once, applies it.
 `hook.ts` handles Claude Code's PostToolUse JSON: only on failure, approved entries, limit 3, never throws.
-`dashboardCommand.ts` is a stub for the dashboard work.
+`dashboardCommand.ts` runs the dashboard (see below).
+
+## Dashboard (src/dashboard/, dashboardCommand.ts)
+`dejafix dashboard [--port n] [--no-open] [--global]` starts `startDashboard` (http.ts) on Node's `http`,
+bound to 127.0.0.1 only. Port 4848 or `DEJAFIX_PORT`, the next free one up to +10; `port: 0` for tests.
+It serves `uiDir` (`dist/ui`; unknown non-/api paths get index.html so client routes work, traversal
+falls back to index.html) and a JSON API. `views.ts` builds every view from `Service` as pure functions;
+`routes.ts` is the route table (one file per area in `routes/`: info, summary, entries, search, stale);
+`respond.ts` has json/body/token helpers; `watch.ts` the root watcher.
+- Routes: GET `/api/info`, `/api/summary`, `/api/entries`, `/api/entries/:scope/:id`, `/api/stale`,
+  `/api/events` (SSE); POST `/api/entries` (add), `/api/entries/:scope/:id` (edit), `.../status`,
+  `.../merge`, `/api/search`. `scope` query is project|global|all. Thrown "No ..." answers 404, other
+  errors 400. Dashboard searches do not log lookups. Redaction and duplicate checks apply to add/edit.
+- Security: the Host header must be localhost/127.0.0.1/[::1] with the server's port (else 403, DNS
+  rebinding). Every POST needs `x-dejafix: <kind>` (add, edit, status, merge, search), the per-process
+  token in `x-dejafix-token` (injected into index.html as `<meta name="dejafix-token">`, compared with
+  timingSafeEqual) and a localhost Origin with the same port, else 403; JSON only (415), 64 KB max (413).
+  `/api` answers are `cache-control: no-store`.
+- Live updates: `/api/events` sends `event: hello`, then `event: change` with `{"scope":"project"|"global"}`
+  when a file in a root or its `log/` changes (100 ms debounce; a missing root is polled every 2 s), and
+  a `: ping` comment every 25 s. Tool version checks used by "stale" are cached per process (versions.ts).
