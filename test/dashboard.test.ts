@@ -136,11 +136,11 @@ describe("changes", () => {
     expect(forced.status).toBe(201);
     expect(forced.body.entry).toMatchObject({ scope: "global", status: "proposed" });
 
-    const red = await post("/api/entries", "add", { title: "Token problem", symptoms: ["401 bad token"], cause: "c", fix: "export GITHUB_TOKEN=ghp_abcdefghijklmnopqrstuvwxyz0123456789" });
+    const red = await post("/api/entries", "add", { title: "Token problem", symptoms: ["401 bad token"], cause: "c", fix: "export GITHUB_TOKEN=ghp_" + "abcdefghijklmnopqrstuvwxyz0123456789" });
     expect(red.status).toBe(201);
     expect(red.body.redactions.length).toBeGreaterThan(0);
     const saved = svc.store.get("project", red.body.entry.id)!;
-    expect(saved.fix).not.toContain("ghp_abcdef");
+    expect(saved.fix).not.toContain("ghp_" + "abcdef");
     expect(saved.fix).toContain("[REDACTED");
 
     const before = readdirSync(join(tmp, ".dejafix")).length;

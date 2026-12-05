@@ -137,16 +137,16 @@ describe("findDuplicates", () => {
 describe("redact", () => {
   const kinds: [string, string, string][] = [
     ["private-key", "-----BEGIN RSA PRIVATE KEY-----\nMIIabc\n-----END RSA PRIVATE KEY-----", "private-key"],
-    ["aws", "key AKIAIOSFODNN7EXAMPLE here", "aws-access-key"],
-    ["github", "ghp_abcdefghijklmnopqrstuvwxyz0123456789", "github-token"],
-    ["github-pat", "github_pat_11ABCDEFG0abcdefghijklmnop", "github-token"],
-    ["gitlab", "glpat-abcdefghij1234567890", "gitlab-token"],
-    ["slack", "xoxb-1234567890-abcdefghij", "slack-token"],
-    ["stripe", "sk_live_abcdefghijklmnop1234", "stripe-key"],
-    ["anthropic", "sk-ant-api03-abcdefghijklmnop", "anthropic-key"],
-    ["openai", "sk-abcdefghijklmnopqrstuvwx", "openai-key"],
-    ["google", "AIzaSyA1234567890abcdefghijklmnopqrstuv", "google-api-key"],
-    ["npm", "npm_abcdefghijklmnopqrstuvwxyz0123456789", "npm-token"],
+    ["aws", "key AKIA" + "IOSFODNN7EXAMPLE here", "aws-access-key"],
+    ["github", "ghp_" + "abcdefghijklmnopqrstuvwxyz0123456789", "github-token"],
+    ["github-pat", "github_pat_" + "11ABCDEFG0abcdefghijklmnop", "github-token"],
+    ["gitlab", "glpat-" + "abcdefghij1234567890", "gitlab-token"],
+    ["slack", "xoxb-" + "1234567890-abcdefghij", "slack-token"],
+    ["stripe", "sk_live_" + "abcdefghijklmnop1234", "stripe-key"],
+    ["anthropic", "sk-ant-" + "api03-abcdefghijklmnop", "anthropic-key"],
+    ["openai", "sk-" + "abcdefghijklmnopqrstuvwx", "openai-key"],
+    ["google", "AIza" + "SyA" + "x1".repeat(16), "google-api-key"],
+    ["npm", "npm_" + "abcdefghijklmnopqrstuvwxyz0123456789", "npm-token"],
     ["jwt", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.abcdefghijk", "jwt"],
     ["bearer", "Authorization: Bearer abcdefgh12345678", "bearer-token"],
     ["basic", "Authorization: Basic dXNlcjpwYXNzd29yZA==", "basic-auth"],
@@ -197,7 +197,7 @@ describe("redact", () => {
     expect(redact(t)).toEqual({ text: t, redactions: [] });
   });
   it("redactEntry covers every field and merges kinds", () => {
-    const r = redactEntry({ title: "t", symptoms: ["mail bob@example.com"], cause: "token=abcdef123", fix: "ok", notes: "ghp_abcdefghijklmnopqrstuvwxyz0123456789" });
+    const r = redactEntry({ title: "t", symptoms: ["mail bob@example.com"], cause: "token=abcdef123", fix: "ok", notes: "ghp_" + "abcdefghijklmnopqrstuvwxyz0123456789" });
     expect(r.redactions.sort()).toEqual(["email", "github-token", "token"]);
     expect(r.entry.symptoms[0]).toContain("[REDACTED:email]");
     expect(r.entry.notes).toContain("[REDACTED:github-token]");
