@@ -1,13 +1,26 @@
 // Small pieces every page uses: the navigation context, links, status pills, empty and error states.
 import { type MouseEvent, type ReactNode, createContext, useContext, useEffect, useRef } from "react";
 import type { EntryStatus, Scope } from "../types.js";
-import type { Info, SummaryData } from "./api.js";
+import type { Info, ProjectInfo, ProjectsData, SummaryData } from "./api.js";
 import { Icon } from "./Icon.js";
 import { type Route, type ScopeSel, formatPath } from "./route.js";
 
+/** `project` / `scope` override the current ones for this move ("" project = the default project). */
+export interface GoOptions {
+  replace?: boolean;
+  project?: string;
+  scope?: ScopeSel;
+}
+
 export interface Nav {
   scope: ScopeSel;
-  go: (route: Route, opts?: { replace?: boolean }) => void;
+  /** From `?project=`; undefined = the default project. */
+  project: string | undefined;
+  /** The project the page shows (undefined while the list loads, or when nothing is registered). */
+  selected: ProjectInfo | undefined;
+  projects: ProjectsData | undefined;
+  refreshProjects: () => void;
+  go: (route: Route, opts?: GoOptions) => void;
   setScope: (s: ScopeSel) => void;
   info: Info | undefined;
   summary: SummaryData | undefined;
@@ -30,7 +43,7 @@ export function Link({ to, className, children, title }: { to: Route; className?
     e.preventDefault();
     nav.go(to);
   };
-  return <a href={formatPath(to, nav.scope)} onClick={onClick} className={className} title={title}>{children}</a>;
+  return <a href={formatPath(to, nav.scope, nav.project)} onClick={onClick} className={className} title={title}>{children}</a>;
 }
 
 export const entryRoute = (e: { scope: Scope; id: string }): Route => ({ name: "entry", scope: e.scope, id: e.id });

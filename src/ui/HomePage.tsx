@@ -4,7 +4,7 @@ import { Icon } from "./Icon.js";
 import { Empty, Link, Loading, PageHead, entryRoute, useNav } from "./parts.js";
 
 export function HomePage() {
-  const { summary, go } = useNav();
+  const { summary, go, selected } = useNav();
   if (!summary) return <Loading what="Reading the runbook" />;
   const { counts } = summary;
   const cards = [
@@ -15,7 +15,7 @@ export function HomePage() {
 
   return (
     <div className="page wide">
-      <PageHead title="Home" sub="Known problems and their fixes, kept by your team." />
+      <PageHead title={selected ? `Home · ${selected.name}` : "Home"} sub="Known problems and their fixes, kept by your team." />
 
       {summary.problems.length > 0 && (
         <div className="notice warn" role="alert">

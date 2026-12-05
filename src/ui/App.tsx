@@ -1,13 +1,15 @@
 // The page frame: top bar, sidebar, and the page for the current address.
-import { type FormEvent, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, Fragment, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AddPage } from "./AddPage.js";
-import { api } from "./api.js";
+import { api, setSelectedProject } from "./api.js";
 import { EntriesPage } from "./EntriesPage.js";
 import { EntryPage } from "./EntryPage.js";
 import { HomePage } from "./HomePage.js";
 import { Icon, type IconName } from "./Icon.js";
-import { useLiveStatus } from "./live.js";
-import { type Nav, NavContext, Empty, ErrorBox } from "./parts.js";
+import { setDefaultProject, useLiveStatus, useOnAnyChange } from "./live.js";
+import { type GoOptions, type Nav, NavContext, Empty, ErrorBox } from "./parts.js";
+import { ProjectsPage } from "./ProjectsPage.js";
+import { projectInitials } from "./format.js";
 import { ReviewPage } from "./ReviewPage.js";
 import { type Location, type Route, type ScopeSel, formatPath, navKey, parseLocation } from "./route.js";
 import { SearchPage } from "./SearchPage.js";
@@ -26,7 +28,7 @@ const SCOPES: { key: ScopeSel; label: string }[] = [
   { key: "all", label: "Both" },
 ];
 
-const TITLES: Record<string, string> = { home: "Home", review: "Review queue", search: "Search", entries: "All fixes", add: "Add a fix", stale: "Stale", entry: "Fix" };
+const TITLES: Record<string, string> = { projects: "All projects", home: "Home", review: "Review queue", search: "Search", entries: "All fixes", add: "Add a fix", stale: "Stale", entry: "Fix" };
 
 export function App() {
   const [loc, setLoc] = useState<Location>(readLocation);
@@ -46,8 +48,16 @@ export function App() {
   const live = useLiveStatus();
   const main = useRef<HTMLElement>(null);
 
-  const info = useResource(() => api.info(), "info");
-  const summary = useResource(() => api.summary(loc.scope), loc.scope);
+  // Every project call adds the selected project (api.ts); the keys below make each resource load again when it changes.
+  setSelectedProject(loc.project);
+  const projectKey = loc.project ?? "";
+  const projects = useResource(() => api.projects(), "projects", false);
+  useOnAnyChange(projects.reload);
+  const current = projects.data?.projects.find((p) => p.current);
+  setDefaultProject(current?.id);
+  const selected = projects.data?.projects.find((p) => p.id === (loc.project ?? current?.id));
+  const info = useResource(() => api.info(), `info:${projectKey}`);
+  const summary = useResource(() => api.summary(loc.scope), `${projectKey}:${loc.scope}`);
 
   // "[" folds the sidebar (not while typing); Escape closes the drawer.
   useEffect(() => {
@@ -77,27 +87,37 @@ export function App() {
     return () => mq.removeEventListener("change", f);
   }, [theme]);
 
-  const go = useCallback((route: Route, opts?: { replace?: boolean }) => {
-    const path = formatPath(route, loc.scope);
+  const go = useCallback((route: Route, opts?: GoOptions) => {
+    const scope = opts?.scope ?? loc.scope;
+    const project = opts && opts.project !== undefined ? opts.project || undefined : loc.project;
+    const path = formatPath(route, scope, project);
     if (opts?.replace) history.replaceState(null, "", path);
     else if (path !== window.location.pathname + window.location.search) history.pushState(null, "", path);
-    setLoc({ route, scope: loc.scope });
+    setLoc(project ? { route, scope, project } : { route, scope });
     setMenuOpen(false);
     main.current?.scrollTo?.(0, 0);
-  }, [loc.scope]);
+  }, [loc.scope, loc.project]);
 
   const setScope = useCallback((scope: ScopeSel) => {
-    history.replaceState(null, "", formatPath(loc.route, scope));
-    setLoc({ route: loc.route, scope });
-  }, [loc.route]);
+    history.replaceState(null, "", formatPath(loc.route, scope, loc.project));
+    setLoc(loc.project ? { route: loc.route, scope, project: loc.project } : { route: loc.route, scope });
+  }, [loc.route, loc.project]);
 
+  /** Another project, same page (an entry belongs to one project, so it goes to Home; so does All projects). */
+  const pickProject = useCallback((id: string) => {
+    const r = loc.route;
+    go(r.name === "entry" || r.name === "projects" ? { name: "home" } : r, { project: id });
+  }, [loc.route, go]);
+
+  const projectName = selected?.name;
   useEffect(() => {
-    document.title = `${TITLES[loc.route.name] ?? "Not found"} · dejafix`;
-  }, [loc.route.name]);
+    const page = TITLES[loc.route.name] ?? "Not found";
+    document.title = loc.route.name === "projects" || !projectName ? `${page} · dejafix` : `${page} · ${projectName} · dejafix`;
+  }, [loc.route.name, projectName]);
 
   const nav: Nav = useMemo(
-    () => ({ scope: loc.scope, go, setScope, info: info.data, summary: summary.data, refresh: summary.reload }),
-    [loc.scope, go, setScope, info.data, summary.data, summary.reload],
+    () => ({ scope: loc.scope, project: loc.project, selected, projects: projects.data, refreshProjects: projects.reload, go, setScope, info: info.data, summary: summary.data, refresh: summary.reload }),
+    [loc.scope, loc.project, selected, projects.data, projects.reload, go, setScope, info.data, summary.data, summary.reload],
   );
   const counts = summary.data?.counts;
   const roots = info.data?.roots;
@@ -117,15 +137,18 @@ export function App() {
     { route: { name: "stale" }, label: "Stale", icon: "clock", ...(counts ? { count: counts.stale } : {}) },
   ];
   const here = navKey(loc.route);
-  const link = (route: Route) => (e: MouseEvent) => {
+  const link = (route: Route, opts?: GoOptions) => (e: MouseEvent) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    go(route);
+    go(route, opts);
   };
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const projectList = projects.data?.projects ?? [];
 
   const r = loc.route;
   let page;
   switch (r.name) {
+    case "projects": page = <ProjectsPage />; break;
     case "home": page = <HomePage />; break;
     case "review": page = <ReviewPage />; break;
     case "search": page = <SearchPage key={r.text} text={r.text} />; break;
@@ -152,10 +175,24 @@ export function App() {
           title={`${collapsed ? "Show" : "Hide"} the sidebar (shortcut: [ )`} onClick={toggleSidebar}>
           <Icon name="menu" size={18} />
         </button>
-        <a className="brand" href={formatPath({ name: "home" }, loc.scope)} onClick={link({ name: "home" })}>
+        <a className="brand" href={formatPath({ name: "home" }, loc.scope, loc.project)} onClick={link({ name: "home" })}>
           <img className="mark" src="/favicon.svg" alt="" width={26} height={26} />
           <span className="word">dejafix</span>
         </a>
+        {selected && (
+          <span className="crumb">
+            <span className="sep" aria-hidden="true">/</span>
+            <button type="button" className="project-btn" aria-haspopup="listbox" aria-expanded={switcherOpen} title={`${selected.name}, in ${selected.root}`}
+              onClick={() => setSwitcherOpen((o) => !o)}>
+              <span className="name">{selected.name}</span>
+              <Icon name="chevronDown" size={14} />
+            </button>
+          </span>
+        )}
+        {switcherOpen && (
+          <ProjectSwitcher projects={projectList} current={selected?.id} onPick={(id) => { setSwitcherOpen(false); pickProject(id); }}
+            onAll={() => { setSwitcherOpen(false); go({ name: "projects" }); }} onClose={() => setSwitcherOpen(false)} />
+        )}
 
         <div className="choice scope-switch" role="radiogroup" aria-label="Which runbook">
           {SCOPES.map((s) => {
@@ -210,7 +247,7 @@ export function App() {
               <li key={it.label}>
                 <a
                   className={`side-link ${it.hot ? "hot" : ""}`}
-                  href={formatPath(it.route, loc.scope)}
+                  href={formatPath(it.route, loc.scope, loc.project)}
                   aria-current={here === it.route.name ? "page" : undefined}
                   onClick={link(it.route)}
                 >
@@ -221,6 +258,31 @@ export function App() {
               </li>
             ))}
           </ul>
+          <div className="side-group side-projects">
+            <h3>Projects</h3>
+            <a className="side-link" href={formatPath({ name: "projects" }, "all", loc.project)} aria-current={here === "projects" ? "page" : undefined} onClick={link({ name: "projects" })}>
+              <Icon name="list" />
+              <span className="side-label">All projects</span>
+              {projects.data && <span className="n" aria-label={`${projectList.length}`}>{projectList.length}</span>}
+            </a>
+            {projectList.length > 0 && (
+              <div className="side-scroll" tabIndex={0} aria-label="Projects; scroll for more">
+                {projectList.map((p) => {
+                  const here1 = p.id === selected?.id && here !== "projects";
+                  const to: Route = loc.route.name === "entry" || loc.route.name === "projects" ? { name: "home" } : loc.route;
+                  return (
+                    <a key={p.id} className="side-link side-project-link" href={formatPath(to, loc.scope, p.id)} aria-current={here1 ? "true" : undefined}
+                      title={`${p.root}${p.counts.proposed > 0 ? ` · ${p.counts.proposed} waiting for review` : ""}`}
+                      onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pickProject(p.id); }}>
+                      <span className="side-tile" aria-hidden="true">{projectInitials(p.name)}</span>
+                      <span className="side-project-name">{p.name}</span>
+                      {p.counts.proposed > 0 && <span className="n hot" aria-label={`${p.counts.proposed} waiting for review`}>{p.counts.proposed}</span>}
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </div>
           <div className="sp" />
           <div className="side-foot">
             <div>
@@ -238,9 +300,44 @@ export function App() {
         </nav>
         <button type="button" className="scrim" aria-label="Close the menu" onClick={() => setMenuOpen(false)} />
         <main className="main" id="main" ref={main} tabIndex={-1}>
-          {info.error && summary.error ? <div className="page"><ErrorBox message={info.error} retry={() => { info.reload(); summary.reload(); }} /></div> : page}
+          {info.error && summary.error && r.name !== "projects" ? <div className="page"><ErrorBox message={info.error} retry={() => { info.reload(); summary.reload(); }} /></div> : <Fragment key={projectKey}>{page}</Fragment>}
         </main>
       </div>
     </NavContext.Provider>
+  );
+}
+
+/** The small list under the project name in the top bar. Escape or a click outside closes it. */
+function ProjectSwitcher({ projects, current, onPick, onAll, onClose }: {
+  projects: { id: string; name: string; root: string }[];
+  current: string | undefined;
+  onPick: (id: string) => void;
+  onAll: () => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const away = (e: PointerEvent) => {
+      const t = e.target as Element;
+      if (!t.closest(".project-list") && !t.closest(".project-btn")) onClose();
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    addEventListener("pointerdown", away);
+    addEventListener("keydown", esc);
+    return () => { removeEventListener("pointerdown", away); removeEventListener("keydown", esc); };
+  }, [onClose]);
+  const at = document.querySelector(".project-btn")?.getBoundingClientRect();
+  return (
+    <div className="project-list" role="listbox" aria-label="Projects" style={{ left: Math.max(12, at?.left ?? 12) }}>
+      <button type="button" className="project" role="option" aria-selected={false} onClick={onAll}>
+        <span className="t">All projects</span>
+        <span className="path">Every project at a glance</span>
+      </button>
+      {projects.map((p) => (
+        <button type="button" key={p.id} className="project" role="option" aria-selected={p.id === current} onClick={() => onPick(p.id)}>
+          <span className="t">{p.name}</span>
+          <span className="path">{p.root}</span>
+        </button>
+      ))}
+    </div>
   );
 }

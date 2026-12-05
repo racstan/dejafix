@@ -20,6 +20,7 @@ export interface Summary {
 export interface Info {
   app: string;
   version: string;
+  projectId?: string;
   roots: Record<Scope, { dir: string; exists: boolean; count: number }>;
 }
 
@@ -31,6 +32,27 @@ export interface SummaryData {
   unmatched: { query: string; count: number }[];
   lookupsThisWeek: number;
   problems: { file: string; error: string }[];
+}
+
+export interface Counts {
+  approved: number;
+  proposed: number;
+  retired: number;
+  stale: number;
+}
+
+export interface ProjectInfo {
+  id: string;
+  name: string;
+  root: string;
+  counts: Counts;
+  /** The dashboard's default project. */
+  current: boolean;
+}
+
+export interface ProjectsData {
+  projects: ProjectInfo[];
+  global: { root: string; counts: Counts };
 }
 
 export interface EntriesData {
@@ -108,15 +130,21 @@ export const postHeaders = (kind: string, token: string): Record<string, string>
   "x-dejafix-token": token,
 });
 
+/** The project the page shows ("" = the dashboard's default). App sets it; every project call adds it. */
+let selectedProject = "";
+export const setSelectedProject = (id: string | undefined): void => void (selectedProject = id ?? "");
+export const getSelectedProject = (): string => selectedProject;
+
 export const scopeQuery = (scope: ScopeSel, extra: Record<string, string | undefined> = {}): string => {
   const q = new URLSearchParams();
+  if (selectedProject) q.set("project", selectedProject);
   if (scope !== "all") q.set("scope", scope);
   for (const [k, v] of Object.entries(extra)) if (v) q.set(k, v);
   const s = q.toString();
   return s ? `?${s}` : "";
 };
 
-const entryPath = (scope: Scope, id: string) => `/api/entries/${scope}/${encodeURIComponent(id)}`;
+const entryPath = (scope: Scope, id: string, tail = "") => `/api/entries/${scope}/${encodeURIComponent(id)}${tail}${scopeQuery("all")}`;
 
 export function createApi(fetchFn: FetchLike, getToken: () => string) {
   async function call<T>(path: string, init: RequestInit | undefined, accept: number[] = []): Promise<{ status: number; data: T }> {
@@ -144,20 +172,22 @@ export function createApi(fetchFn: FetchLike, getToken: () => string) {
     call<T>(path, { method: "POST", headers: postHeaders(kind, getToken()), body: JSON.stringify(body) }, accept);
 
   return {
-    info: () => get<Info>("/api/info"),
+    info: () => get<Info>(`/api/info${scopeQuery("all")}`),
+    projects: () => get<ProjectsData>("/api/projects"),
+    removeProject: (id: string) => post<{ ok?: boolean }>("remove", "/api/projects/remove", { id }),
     summary: (scope: ScopeSel) => get<SummaryData>(`/api/summary${scopeQuery(scope)}`),
     entries: (scope: ScopeSel, status?: EntryStatus, q?: string) => get<EntriesData>(`/api/entries${scopeQuery(scope, { status, q })}`),
     entry: (scope: Scope, id: string) => get<EntryData>(entryPath(scope, id)),
     stale: (scope: ScopeSel) => get<StaleData>(`/api/stale${scopeQuery(scope)}`),
     search: async (text: string, includeProposed: boolean, scope: ScopeSel) =>
-      (await post<SearchData>("search", "/api/search", { text, includeProposed, scope })).data,
+      (await post<SearchData>("search", `/api/search${scopeQuery("all")}`, { text, includeProposed, scope })).data,
     /** 201 saved, 409 duplicates, 422 refused: all come back as `{ status, data }`. */
-    add: (body: NewEntryBody) => post<SaveAnswer>("add", "/api/entries", body, [409, 422]),
+    add: (body: NewEntryBody) => post<SaveAnswer>("add", `/api/entries${scopeQuery("all")}`, body, [409, 422]),
     edit: (scope: Scope, id: string, patch: Partial<Pick<FullEntry, "title" | "symptoms" | "tags" | "cause" | "fix" | "notes">>) =>
       post<SaveAnswer>("edit", entryPath(scope, id), patch, [422]),
-    setStatus: (scope: Scope, id: string, status: EntryStatus) => post<SaveAnswer>("status", `${entryPath(scope, id)}/status`, { status }),
+    setStatus: (scope: Scope, id: string, status: EntryStatus) => post<SaveAnswer>("status", entryPath(scope, id, "/status"), { status }),
     /** Merges `from` INTO the entry named first: `from` becomes retired. */
-    merge: (scope: Scope, id: string, from: { scope: Scope; id: string }) => post<SaveAnswer>("merge", `${entryPath(scope, id)}/merge`, { from }),
+    merge: (scope: Scope, id: string, from: { scope: Scope; id: string }) => post<SaveAnswer>("merge", entryPath(scope, id, "/merge"), { from }),
   };
 }
 

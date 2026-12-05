@@ -117,7 +117,9 @@ network, fonts or CDNs. `src/ui` is type-checked by tsconfig.json but excluded f
 - `App.tsx`: top bar (scope switch Project/Global/Both, search, live dot, theme), sidebar with counts, and
   client-side routing with `history.pushState` (the server answers index.html for any non-API path).
   `parts.tsx` holds the nav context and shared pieces; one file per page (`HomePage`, `ReviewPage`,
-  `SearchPage`, `EntryPage`, `EntriesPage`, `AddPage`, `StalePage`). `entryParts.tsx` is the edit form and
+  `SearchPage`, `EntryPage`, `EntriesPage`, `AddPage`, `StalePage`, `ProjectsPage`). The selected project is
+  `?project=` in the address (`route.ts`); `api.ts` adds it to every call (`setSelectedProject`), pages remount and
+  resources refetch when it changes, and `live.ts` refreshes only for that project or `global`. `entryParts.tsx` is the edit form and
   the Cause/Fix/Notes view.
 - Review keys (a, e, r) are handled by `ReviewPage` for the highlighted card; merging always sends the entry
   being folded in as `from` and the one that stays in the URL.

@@ -1,5 +1,6 @@
 // Pure: turns a browser location into a page and back. The scope switch lives in `?scope=`
-// (default "all", left out of the address); a search carries `?text=`, the add form `?symptom=`.
+// (default "all", left out of the address); the selected project in `?project=<id>` (left out when it is the
+// default one); a search carries `?text=`, the add form `?symptom=`.
 import type { Scope } from "../types.js";
 
 export type ScopeSel = "all" | Scope;
@@ -12,11 +13,14 @@ export type Route =
   | { name: "entries" }
   | { name: "add"; symptom: string }
   | { name: "stale" }
+  | { name: "projects" }
   | { name: "missing" };
 
 export interface Location {
   route: Route;
   scope: ScopeSel;
+  /** From `?project=`; undefined = the dashboard's default project. */
+  project?: string;
 }
 
 export function parseScope(v: string | null | undefined): ScopeSel {
@@ -26,6 +30,7 @@ export function parseScope(v: string | null | undefined): ScopeSel {
 export function parseLocation(pathname: string, search = ""): Location {
   const q = new URLSearchParams(search);
   const scope = parseScope(q.get("scope"));
+  const project = q.get("project") || undefined;
   const parts = pathname.split("/").filter(Boolean);
   const [a, b, c] = parts;
   let route: Route = { name: "missing" };
@@ -35,6 +40,7 @@ export function parseLocation(pathname: string, search = ""): Location {
   else if (parts.length === 1 && a === "entries") route = { name: "entries" };
   else if (parts.length === 1 && a === "add") route = { name: "add", symptom: q.get("symptom") ?? "" };
   else if (parts.length === 1 && a === "stale") route = { name: "stale" };
+  else if (parts.length === 1 && a === "projects") route = { name: "projects" };
   else if (parts.length === 3 && a === "entry" && (b === "project" || b === "global") && c) {
     try {
       route = { name: "entry", scope: b, id: decodeURIComponent(c) };
@@ -42,16 +48,17 @@ export function parseLocation(pathname: string, search = ""): Location {
       /* a broken %-escape: stays "missing" */
     }
   }
-  return { route, scope };
+  return project ? { route, scope, project } : { route, scope };
 }
 
-export function formatPath(route: Route, scope: ScopeSel = "all"): string {
+export function formatPath(route: Route, scope: ScopeSel = "all", project?: string): string {
   const q = new URLSearchParams();
   let path = "/";
   switch (route.name) {
     case "review": path = "/review"; break;
     case "entries": path = "/entries"; break;
     case "stale": path = "/stale"; break;
+    case "projects": path = "/projects"; break;
     case "search":
       path = "/search";
       if (route.text) q.set("text", route.text);
@@ -63,6 +70,7 @@ export function formatPath(route: Route, scope: ScopeSel = "all"): string {
     case "entry": path = `/entry/${route.scope}/${encodeURIComponent(route.id)}`; break;
     default: break;
   }
+  if (project) q.set("project", project);
   if (scope !== "all") q.set("scope", scope);
   const s = q.toString();
   return s ? `${path}?${s}` : path;

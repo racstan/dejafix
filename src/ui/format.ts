@@ -38,3 +38,10 @@ export const lines = (s: string): string[] => s.split(/\r?\n/).map((x) => x.trim
 export const commaList = (s: string): string[] => s.split(",").map((x) => x.trim()).filter(Boolean);
 
 export const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
+
+/** The tile letters for a project: the first letters of its first two words ("acme-shop" -> "AS"). */
+export function projectInitials(name: string): string {
+  const words = name.trim().split(/[\s\-_.]+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  return words.slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+}

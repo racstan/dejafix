@@ -57,6 +57,22 @@ saved and you are told why.
 **Stale** lists approved fixes that nobody used for 90 days, or that were found on a different major version of a
 tool than the one installed. **Keep** opens the fix so you can check it; **Retire** takes it out of use.
 
+## Several projects
+
+One dashboard shows every project that has a `.dejafix` folder on this computer. The selected project is in the
+address as `?project=<id>` (left out for the default one, the project `dejafix dashboard` was started in), so
+links, reloads and back/forward keep it. `dejafix dashboard` run in another project opens the running
+dashboard on that project.
+
+- The top bar shows the project's name next to the logo; click it to switch (Escape or a click outside closes the list).
+- The sidebar lists the projects below the pages, each with a letter tile and the number of fixes waiting for
+  review. Clicking one keeps the page you are on (a fix goes to Home, since it belongs to one project).
+- **All projects** (`/projects`) has a card per project (path, counts, Open, Review N) and one for the Global
+  runbook. "Remove from list" only hides the project from the dashboard; its `.dejafix` folder is not touched.
+  It comes back when `dejafix init` or `dejafix dashboard` is run there.
+- The Project / Global / Both switch works inside the selected project. Live updates refresh the page only
+  for the selected project or the global runbook; the project counts refresh on any change.
+
 ## Live updates
 
 The page watches the runbook folders. When an agent proposes a fix, or you run a command in a terminal, the

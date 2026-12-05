@@ -2,8 +2,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ApiError, type NewEntryBody, createApi, postHeaders, scopeQuery } from "../src/ui/api.js";
-import { ago, commaList, lines } from "../src/ui/format.js";
+import { ApiError, type NewEntryBody, createApi, postHeaders, scopeQuery, setSelectedProject } from "../src/ui/api.js";
+import { ago, commaList, lines, projectInitials } from "../src/ui/format.js";
 import { renderMarkdown } from "../src/ui/markdown.js";
 import { formatPath, parseLocation } from "../src/ui/route.js";
 import { nextTheme, parseTheme, resolveTheme } from "../src/ui/theme.js";
@@ -30,6 +30,37 @@ describe("route", () => {
     expect(parseLocation("/", "?scope=global").scope).toBe("global");
     expect(parseLocation("/", "?scope=bogus").scope).toBe("all");
   });
+  it("reads the selected project and the All projects page", () => {
+    expect(parseLocation("/review", "?project=acme-1a2b3c").project).toBe("acme-1a2b3c");
+    expect(parseLocation("/review", "").project).toBeUndefined();
+    expect(parseLocation("/review", "?project=").project).toBeUndefined();
+    expect(parseLocation("/projects").route).toEqual({ name: "projects" });
+    expect(parseLocation("/", "?project=p&scope=global")).toEqual({ route: { name: "home" }, scope: "global", project: "p" });
+  });
+  it("writes the project into the address", () => {
+    expect(formatPath({ name: "home" }, "all", "p-1")).toBe("/?project=p-1");
+    expect(formatPath({ name: "projects" })).toBe("/projects");
+    expect(formatPath({ name: "review" }, "global", "p-1")).toBe("/review?project=p-1&scope=global");
+    expect(formatPath({ name: "entry", scope: "project", id: "x" }, "all", "a b")).toBe("/entry/project/x?project=a+b");
+    for (const loc of [
+      { route: { name: "stale" }, scope: "project", project: "acme-1a2b3c" },
+      { route: { name: "search", text: "q" }, scope: "all", project: "odd id&x" },
+      { route: { name: "projects" }, scope: "all", project: "p" },
+    ] as const) {
+      const [path, query] = formatPath(loc.route, loc.scope, loc.project).split("?");
+      expect(parseLocation(path!, query ? `?${query}` : "")).toEqual(loc);
+    }
+  });
+  it("adds the selected project to API calls", async () => {
+    const urls: string[] = [];
+    const api = createApi(async (u) => { urls.push(u); return { ok: true, status: 200, text: async () => "{}" }; }, () => "t");
+    setSelectedProject("p-1");
+    await api.summary("all");
+    await api.setStatus("project", "x y", "approved");
+    setSelectedProject(undefined);
+    await api.summary("global");
+    expect(urls).toEqual(["/api/summary?project=p-1", "/api/entries/project/x%20y/status?project=p-1", "/api/summary?scope=global"]);
+  });
   it("formats paths and round-trips", () => {
     expect(formatPath({ name: "home" })).toBe("/");
     expect(formatPath({ name: "review" }, "project")).toBe("/review?scope=project");
@@ -42,6 +73,14 @@ describe("route", () => {
       const [path, query] = formatPath(loc.route, loc.scope).split("?");
       expect(parseLocation(path!, query ? `?${query}` : "")).toEqual(loc);
     }
+  });
+});
+
+describe("projectInitials", () => {
+  it("takes the first letters of the first two words", () => {
+    expect(projectInitials("acme-shop")).toBe("AS");
+    expect(projectInitials("dejafix")).toBe("D");
+    expect(projectInitials("  ")).toBe("?");
   });
 });
 
