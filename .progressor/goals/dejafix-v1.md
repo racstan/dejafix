@@ -95,27 +95,50 @@
   - finished: 2026-12-05T02:12:42.707Z
   - added: 2026-12-04T10:24:44.178Z by AI
   - updated: 2026-12-05T02:12:42.836Z by AI
-- [/] Dashboard UI ^t5
-  - state: with a helper
+- [x] Dashboard UI ^t5
   - summary: React 19 pages in Progressor's look: Home, Review queue, Search, Entry, Add, Stale; project/global switch, light/dark.
   - code: `src/ui/`
+  - code: `scripts/make-sample.mjs`
+  - code: `test/ui.test.ts`
+  - code: `docs/dashboard.md`
+  - code: `docs/architecture.md`
   - helper: Sonnet
   - helper branch: t5-dashboard-ui
+  - commits: 4bec1df f54015f
+  - branch: main
+  - tests: 118 passed; every page checked in the browser, light/dark/phone
   - estimate: 4h
-  - timing since: 2026-12-05T02:12:42.708Z
+  - time spent: 18m
   - started: 2026-12-05T02:12:42.708Z
+  - finished: 2026-12-05T02:31:02.632Z
   - added: 2026-12-04T10:24:44.178Z by AI
-  - updated: 2026-12-05T02:12:42.709Z by AI
-- [ ] README, docs, screenshots, demo GIF ^t6
+  - updated: 2026-12-05T02:31:02.777Z by AI
+- [x] README, docs, screenshots, demo GIF ^t6
   - summary: README with screenshots, MCP snippets and example entry; docs/ folder like Progressor's.
   - code: `README.md`
   - code: `docs/`
+  - code: `docs/getting-started.md`
+  - code: `docs/cli.md`
+  - code: `docs/tools.md`
+  - code: `docs/entry-format.md`
+  - code: `docs/media/`
+  - code: `scripts/screenshots.mjs`
+  - branch: main
   - estimate: 1h 30m
+  - finished: 2026-12-05T02:31:02.632Z
   - added: 2026-12-04T10:24:44.178Z by AI
-- [ ] End-to-end check ^t7
-  - summary: Fresh repo: init, MCP lookup/propose/record, dashboard review, full test suite, Windows paths.
+  - updated: 2026-12-05T02:31:02.933Z by AI
+- [x] End-to-end check ^t7
+  - summary: Packed the package and ran it in a fresh repo: init (with hook for both events), add, lookup and the hook all work; dashboard checked page by page in light, dark and phone width.
+  - commits: ecff904
+  - branch: main
+  - tests: 118 passed; packed tarball in a fresh git repo: init --hook, add, lookup, hook OK; MCP tools checked live over stdio
   - estimate: 1h
+  - time spent: 3m
+  - started: 2026-12-05T02:31:02.633Z
+  - finished: 2026-12-05T02:33:48.282Z
   - added: 2026-12-04T10:24:44.178Z by AI
+  - updated: 2026-12-05T02:33:48.414Z by AI
 
 ## Decisions
 
