@@ -22,8 +22,7 @@
   - finished: 2026-12-04T10:27:28.181Z
   - added: 2026-12-04T10:24:44.178Z by AI
   - updated: 2026-12-04T10:27:28.454Z by AI
-- [/] Core library: store, normalize, match, redact, dedupe ^t2
-  - state: with a helper
+- [x] Core library: store, normalize, match, redact, dedupe ^t2
   - summary: Markdown entry format with round-trip, project/global stores, error normalization, fuzzy ranking, secret redaction, duplicate detection, use log; with tests.
   - code: `src/entry.ts`
   - code: `src/store.ts`
@@ -33,15 +32,23 @@
   - code: `src/dedupe.ts`
   - code: `src/usage.ts`
   - code: `test/`
+  - code: `src/versions.ts`
+  - code: `src/service.ts`
+  - code: `src/index.ts`
+  - code: `test/core.test.ts`
+  - code: `test/store.test.ts`
   - helper: Sonnet
   - helper branch: t2-core-mcp-cli
+  - commits: f30a7e8
+  - branch: main
+  - tests: 79 passed, typecheck clean
   - estimate: 3h
-  - timing since: 2026-12-04T10:27:28.183Z
+  - time spent: 11m
   - started: 2026-12-04T10:27:28.183Z
+  - finished: 2026-12-04T10:38:54.748Z
   - added: 2026-12-04T10:24:44.178Z by AI
-  - updated: 2026-12-04T10:27:28.183Z by AI
-- [/] MCP server and CLI ^t3
-  - state: with a helper
+  - updated: 2026-12-04T10:38:54.916Z by AI
+- [x] MCP server and CLI ^t3
   - summary: lookup, propose_fix, record_use tools; CLI init/dashboard/lookup/add/review/list/stats; init prints MCP snippets and can add a Claude Code PostToolUse hook.
   - code: `src/server.ts`
   - code: `src/cli.ts`
@@ -49,13 +56,21 @@
   - code: `src/commands/`
   - code: `src/hook.ts`
   - code: `test/`
+  - code: `src/serve.ts`
+  - code: `src/init.ts`
+  - code: `test/app.test.ts`
+  - code: `docs/architecture.md`
   - helper: Sonnet
   - helper branch: t2-core-mcp-cli
+  - commits: 40da21a 55bde47
+  - branch: main
+  - tests: 79 passed; live stdio MCP lookup/propose_fix/record_use OK
   - estimate: 2h 30m
-  - timing since: 2026-12-04T10:27:28.183Z
+  - time spent: 11m
   - started: 2026-12-04T10:27:28.183Z
+  - finished: 2026-12-04T10:38:54.749Z
   - added: 2026-12-04T10:24:44.178Z by AI
-  - updated: 2026-12-04T10:27:28.183Z by AI
+  - updated: 2026-12-04T10:38:55.086Z by AI
 - [ ] Dashboard server and API ^t4
   - summary: Node http server on localhost only, JSON routes for entries/review/search/stats/stale, server-sent events on file changes; route tests.
   - code: `src/dashboard/http.ts`
@@ -89,3 +104,9 @@
   - added: 2026-12-04T10:27:28.463Z by AI
 - Entries live directly in .dejafix/<id>.md; logs in .dejafix/log/ (gitignored). Merged entries are retired with merged_into, not deleted. ^c3
   - added: 2026-12-04T10:27:28.468Z by AI
+
+## Hand tests
+
+- [ ] In a real Claude Code session with `dejafix init --hook`, run a Bash command that fails with an error you have an approved entry for (e.g. start two dev servers on one port), and check the agent sees "dejafix found a known fix". ^h1
+  - task: ^t3
+  - added: 2026-12-04T10:38:55.090Z by AI
