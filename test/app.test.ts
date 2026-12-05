@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { runAddCommand } from "../src/commands/add.js";
 import type { IO } from "../src/commands/io.js";
 import { runListCommand } from "../src/commands/list.js";
+import { fixForTerminal } from "../src/commands/io.js";
 import { runLookupCommand } from "../src/commands/lookup.js";
 import { runReviewCommand } from "../src/commands/review.js";
 import { runStatsCommand } from "../src/commands/stats.js";
@@ -178,6 +179,18 @@ describe("hook", () => {
 });
 
 describe("CLI commands", () => {
+  it("shows a fix's code blocks without the ``` fences", async () => {
+    const fix = "Find the port, then stop it.\n\nmacOS / Linux:\n```sh\nlsof -i :3000\nkill <PID>\n```\n\n\nWindows:\n~~~powershell\nStop-Process -Id <PID>\n~~~\n";
+    expect(fixForTerminal(fix)).toBe(
+      ["    Find the port, then stop it.", "", "    macOS / Linux:", "      lsof -i :3000", "      kill <PID>", "", "    Windows:", "      Stop-Process -Id <PID>"].join("\n"),
+    );
+    await runAddCommand(["--title", "Port busy", "--symptom", "EADDRINUSE: address already in use", "--cause", "c", "--fix", fix, "--approve"], fakeIO());
+    const l = fakeIO();
+    expect(await runLookupCommand(["EADDRINUSE: address already in use"], l)).toBe(0);
+    expect(l.outs.join("\n")).toContain("      lsof -i :3000");
+    expect(l.outs.join("\n")).not.toContain("```");
+  });
+
   it("add with flags, then lookup (exit 0), list, stats", async () => {
     const io = fakeIO();
     expect(await runAddCommand(["--title", "Port busy", "--symptom", "EADDRINUSE: address already in use", "--cause", "c", "--fix", "kill it", "--tag", "os:any", "--approve"], io)).toBe(0);

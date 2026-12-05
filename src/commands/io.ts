@@ -40,3 +40,22 @@ export function defaultIO(): IO {
   };
 }
 
+
+/**
+ * A fix's Markdown made readable in a terminal: code fences (```sh) are dropped and the code inside
+ * them is indented two more spaces instead; runs of blank lines become one. Every line gets `indent`.
+ */
+export function fixForTerminal(fix: string, indent = "    "): string {
+  const out: string[] = [];
+  let inCode = false;
+  for (const line of fix.trim().split(/\r?\n/)) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      inCode = !inCode;
+      continue;
+    }
+    if (line.trim() === "" && (out.length === 0 || out[out.length - 1] === "")) continue;
+    out.push(line.trim() === "" ? "" : `${indent}${inCode ? "  " : ""}${line}`);
+  }
+  while (out[out.length - 1] === "") out.pop();
+  return out.join("\n");
+}

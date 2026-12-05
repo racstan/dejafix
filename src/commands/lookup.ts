@@ -2,7 +2,7 @@
 // text is given and stdin is not a terminal (`npm test 2>&1 | dejafix lookup`).
 // Exit codes: 0 matches found, 2 no match, 1 usage error. --all also searches proposed entries.
 import { parseArgs } from "node:util";
-import { type IO, defaultIO } from "./io.js";
+import { type IO, defaultIO, fixForTerminal } from "./io.js";
 
 export const LOOKUP_USAGE = `Usage: dejafix lookup "<error text>" [--all] [--json]
        <command> 2>&1 | dejafix lookup
@@ -43,7 +43,7 @@ export async function runLookupCommand(args: string[], io: IO = defaultIO()): Pr
     for (const { entry: e, score } of matches) {
       io.out(`${e.title}  (${e.id}, ${e.scope}${e.status === "proposed" ? ", not yet reviewed" : ""}, score ${score.toFixed(2)})`);
       io.out(`  Cause: ${e.cause.replace(/\s+/g, " ").trim()}`);
-      io.out(`  Fix:\n${e.fix.trim().replace(/^/gm, "    ")}\n`);
+      io.out(`  Fix:\n${fixForTerminal(e.fix)}\n`);
     }
   }
   return matches.length ? 0 : 2;

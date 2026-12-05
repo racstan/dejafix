@@ -2,7 +2,7 @@
 // skip or quit. --list only shows them.
 import { parseArgs } from "node:util";
 import type { StoredEntry } from "../types.js";
-import { type IO, defaultIO } from "./io.js";
+import { type IO, defaultIO, fixForTerminal } from "./io.js";
 
 export const REVIEW_USAGE = `Usage: dejafix review [--list]
 
@@ -14,7 +14,7 @@ function show(e: StoredEntry, io: IO): void {
   io.out("  Symptoms:");
   for (const s of e.symptoms) io.out(`    - ${s}`);
   io.out(`  Cause: ${e.cause.replace(/\s+/g, " ").trim()}`);
-  io.out(`  Fix:\n${e.fix.trim().replace(/^/gm, "    ")}`);
+  io.out(`  Fix:\n${fixForTerminal(e.fix)}`);
 }
 
 export async function runReviewCommand(args: string[], io: IO = defaultIO()): Promise<number> {
