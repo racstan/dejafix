@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.png">
-    <img src="docs/brand/logo.png" alt="dejafix" width="300">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/racstan/dejafix/main/docs/brand/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/racstan/dejafix/main/docs/brand/logo.png" alt="dejafix" width="300">
   </picture>
 </p>
 
@@ -9,8 +9,8 @@
 A team-owned runbook of known problems and their fixes, looked up by error text, for AI coding agents and the people who work with them.</p>
 
 <p align="center">
-  <img src="docs/media/demo.gif" alt="Pasting a port-in-use error into the dashboard finds the team's fix; then a person approves a fix an agent proposed" width="900">
-  <br><sub>Paste an error, get the team's fix, approve what agents found. (<a href="docs/media/demo.mp4">MP4</a>)</sub>
+  <img src="https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/demo.gif" alt="Pasting a port-in-use error into the dashboard finds the team's fix; then a person approves a fix an agent proposed" width="900">
+  <br><sub>Paste an error, get the team's fix, approve what agents found. (<a href="https://github.com/racstan/dejafix/blob/main/docs/media/demo.mp4">MP4</a>)</sub>
 </p>
 
 1. **Your AI gets stuck on the same problems again and again:** a port already in use, an expired token giving a 401, a database that isn't running, a shell quoting error.
@@ -103,9 +103,9 @@ With `dejafix init --hook`, Claude Code runs a lookup itself whenever a Bash com
 
 **Here is the whole loop with real MCP calls.** The agent's build fails and `lookup` knows nothing, so it works the fix out and calls `propose_fix`. The fix appears in the open dashboard at once; a person approves it, and the next lookup for that error returns it.
 
-![An agent calls lookup, finds nothing, proposes a fix; it appears live in the review queue, is approved, and the next lookup returns it](docs/media/agent-flow.gif)
+![An agent calls lookup, finds nothing, proposes a fix; it appears live in the review queue, is approved, and the next lookup returns it](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/agent-flow.gif)
 
-<sub>Also as [MP4](docs/media/agent-flow.mp4). More in [docs/tools.md](docs/tools.md).</sub>
+<sub>Also as [MP4](https://github.com/racstan/dejafix/blob/main/docs/media/agent-flow.mp4). More in [docs/tools.md](https://github.com/racstan/dejafix/blob/main/docs/tools.md).</sub>
 
 ## The dashboard
 
@@ -113,33 +113,33 @@ With `dejafix init --hook`, Claude Code runs a lookup itself whenever a Bash com
 
 **One dashboard for all your projects.** Every project where you run `dejafix init` (or where your AI app uses dejafix) joins the list, and the one dashboard at http://localhost:4660 shows them all: switch from the sidebar or the top bar, or see every project at a glance on **All projects**. Running `npx dejafix dashboard` in another project opens it in the dashboard that is already running, instead of starting a second one.
 
-![All projects, opening one, switching from the top bar, folding the sidebar and going dark](docs/media/projects.gif)
+![All projects, opening one, switching from the top bar, folding the sidebar and going dark](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/projects.gif)
 
 <sub>All projects, then billing-api, then docs-site from the top-bar picker; `[` folds the sidebar; the theme button goes dark.</sub>
 
 | | |
 | --- | --- |
-| ![Home: counts, most-used fixes, recent lookups and the problems seen most this week](docs/media/home.png) | ![Review queue: a fix an agent proposed, with Approve, Edit and Reject](docs/media/review.png) |
+| ![Home: counts, most-used fixes, recent lookups and the problems seen most this week](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/home.png) | ![Review queue: a fix an agent proposed, with Approve, Edit and Reject](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/review.png) |
 | **Home.** How many fixes are approved, waiting or stale, the most-used fixes, recent lookups and the problems seen most often this week. | **Review queue.** Every fix an agent proposed, with the error, the cause and the fix. Approve, Edit or Reject: this is the dashboard's main job. |
-| ![Search: paste error output and see ranked matches and what the agent sees](docs/media/search.png) | ![An entry with its fix, use history and similar entries to merge](docs/media/entry.png) |
+| ![Search: paste error output and see ranked matches and what the agent sees](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/search.png) | ![An entry with its fix, use history and similar entries to merge](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/entry.png) |
 | **Search.** Paste any error output and see the matches ranked, exactly as an agent would see them. | **Entry.** View and edit a fix, its use history, and similar entries to merge. |
 
 **Reviewing** takes a click (or a key): approve a fix, or merge a near-duplicate into the entry it repeats.
 
-![Review queue: approving a fix, then merging a near-duplicate into the existing entry](docs/media/review.gif)
+![Review queue: approving a fix, then merging a near-duplicate into the existing entry](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/review.gif)
 
 | | |
 | --- | --- |
-| ![Add a fix: title, symptoms, cause and fix filled in](docs/media/add.png) | ![Stale: fixes unused for months or found on an older tool version, with Keep and Retire](docs/media/stale.png) |
-| **Add a fix** by hand, and edit any fix in place ([see it](docs/media/add-edit.gif)). | **Stale** fixes: unused for 90 days, or found on a tool version that has since changed. |
-| ![The dashboard in dark mode](docs/media/dark.png) | ![Home with the sidebar folded away](docs/media/sidebar-collapsed.png) |
+| ![Add a fix: title, symptoms, cause and fix filled in](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/add.png) | ![Stale: fixes unused for months or found on an older tool version, with Keep and Retire](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/stale.png) |
+| **Add a fix** by hand, and edit any fix in place ([see it](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/add-edit.gif)). | **Stale** fixes: unused for 90 days, or found on a tool version that has since changed. |
+| ![The dashboard in dark mode](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/dark.png) | ![Home with the sidebar folded away](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/sidebar-collapsed.png) |
 | **Light and dark**, following your system or your choice. | **Fold the sidebar** with ☰ or `[` for more room. |
 
 On a phone the sidebar becomes a drawer:
 
-![The dashboard on a phone: Home, the menu drawer and the review queue](docs/media/mobile.png)
+![The dashboard on a phone: Home, the menu drawer and the review queue](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/mobile.png)
 
-See [docs/dashboard.md](docs/dashboard.md).
+See [docs/dashboard.md](https://github.com/racstan/dejafix/blob/main/docs/dashboard.md).
 
 ## The CLI
 
@@ -154,15 +154,15 @@ dejafix list                 list fixes                              [--status s
 dejafix stats                counts, top problems, lookups           [--json]
 ```
 
-Pipe output straight in: `npm run dev 2>&1 | npx dejafix lookup`. `lookup` exits with 0 when something matched and 2 when nothing did, so scripts can use it. More in [docs/cli.md](docs/cli.md).
+Pipe output straight in: `npm run dev 2>&1 | npx dejafix lookup`. `lookup` exits with 0 when something matched and 2 when nothing did, so scripts can use it. More in [docs/cli.md](https://github.com/racstan/dejafix/blob/main/docs/cli.md).
 
-![npm run dev output piped into dejafix lookup prints the team's fix for the port-in-use error](docs/media/cli-lookup.gif)
+![npm run dev output piped into dejafix lookup prints the team's fix for the port-in-use error](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/cli-lookup.gif)
 
 | | |
 | --- | --- |
-| ![dejafix init creates .dejafix and prints the MCP config](docs/media/cli-init.gif) | ![dejafix add asks for the title, symptoms, cause and fix](docs/media/cli-add.gif) |
+| ![dejafix init creates .dejafix and prints the MCP config](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/cli-init.gif) | ![dejafix add asks for the title, symptoms, cause and fix](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/cli-add.gif) |
 | **`init`** sets up the runbook and prints your MCP config. | **`add`** asks for each part when run without flags. |
-| ![dejafix review approves one fix, skips one, quits](docs/media/cli-review.gif) | ![dejafix stats shows counts, top problems and lookups with no answer](docs/media/cli-stats.gif) |
+| ![dejafix review approves one fix, skips one, quits](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/cli-review.gif) | ![dejafix stats shows counts, top problems and lookups with no answer](https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/cli-stats.gif) |
 | **`review`** goes through proposed fixes: approve, reject, skip. | **`stats`** shows the most-used fixes and what had no answer. |
 
 ## An entry
@@ -219,16 +219,16 @@ The project runbook is `.dejafix/` at the root of your repo. The optional global
 
 ## Docs
 
-- [Getting started](docs/getting-started.md)
-- [The dashboard](docs/dashboard.md)
-- [The CLI](docs/cli.md)
-- [MCP tools](docs/tools.md)
-- [Entry format](docs/entry-format.md)
-- [Architecture](docs/architecture.md)
+- [Getting started](https://github.com/racstan/dejafix/blob/main/docs/getting-started.md)
+- [The dashboard](https://github.com/racstan/dejafix/blob/main/docs/dashboard.md)
+- [The CLI](https://github.com/racstan/dejafix/blob/main/docs/cli.md)
+- [MCP tools](https://github.com/racstan/dejafix/blob/main/docs/tools.md)
+- [Entry format](https://github.com/racstan/dejafix/blob/main/docs/entry-format.md)
+- [Architecture](https://github.com/racstan/dejafix/blob/main/docs/architecture.md)
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as [SECURITY.md](SECURITY.md) explains. What changed in each release is in the [changelog](CHANGELOG.md).
+Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](https://github.com/racstan/dejafix/blob/main/CONTRIBUTING.md) and the [Code of Conduct](https://github.com/racstan/dejafix/blob/main/CODE_OF_CONDUCT.md). Report security problems privately, as [SECURITY.md](https://github.com/racstan/dejafix/blob/main/SECURITY.md) explains. What changed in each release is in the [changelog](https://github.com/racstan/dejafix/blob/main/CHANGELOG.md).
 
 ## Later
 
@@ -237,4 +237,4 @@ Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBU
 
 ## License
 
-[MIT](LICENSE.md). If dejafix saves you time, you can [buy me a coffee](https://buymeacoffee.com/rachitasthana).
+[MIT](https://github.com/racstan/dejafix/blob/main/LICENSE.md). If dejafix saves you time, you can [buy me a coffee](https://buymeacoffee.com/rachitasthana).
