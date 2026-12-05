@@ -1,0 +1,57 @@
+# One dashboard for every project
+
+## Tasks
+
+- [/] Project registry ^t1
+  - state: with a helper
+  - summary: ~/.dejafix/projects.json (DEJAFIX_REGISTRY overrides) lists project folders with a stable id (folder name + short path hash), copied from Progressor's registry.ts; case-insensitive paths on Windows; remove and hide.
+  - code: `src/registry.ts`
+  - code: `src/types.ts`
+  - code: `test/registry.test.ts`
+  - helper: Sonnet
+  - estimate: 1h
+  - timing since: 2026-12-05T03:31:14.883Z
+  - started: 2026-12-05T03:31:14.883Z
+  - added: 2026-12-05T03:17:53.277Z by AI
+  - updated: 2026-12-05T03:31:14.884Z by AI
+- [ ] Register projects automatically ^t2
+  - summary: dejafix init, the MCP server's start and dejafix dashboard add the current project to the registry; folders whose .dejafix is gone drop out of the list.
+  - code: `src/initCommand.ts`
+  - code: `src/serve.ts`
+  - code: `src/dashboardCommand.ts`
+  - estimate: 45m
+  - added: 2026-12-05T03:17:53.277Z by AI
+- [ ] Dashboard serves many projects ^t3
+  - summary: One Service per project plus the shared global runbook; API routes take a project id; /api/projects lists them with counts; watcher and SSE cover every project root; the same localhost, Host, token and Origin checks.
+  - code: `src/dashboard/http.ts`
+  - code: `src/dashboard/routes.ts`
+  - code: `src/dashboard/routes/*.ts`
+  - code: `src/dashboard/watch.ts`
+  - code: `test/dashboard.test.ts`
+  - estimate: 2h 30m
+  - added: 2026-12-05T03:17:53.277Z by AI
+- [ ] Reuse a running dashboard ^t4
+  - summary: dejafix dashboard first checks whether a dejafix dashboard already answers on the port (by /api/info identity); if so it registers this project and opens its page there instead of starting a second server.
+  - code: `src/dashboardCommand.ts`
+  - code: `src/dashboard/http.ts`
+  - estimate: 1h
+  - added: 2026-12-05T03:17:53.277Z by AI
+- [ ] Project switcher and All projects home ^t5
+  - summary: Progressor-style: projects list in the sidebar with letter tiles and review counts, a project picker in the top bar, URLs /p/<id>/..., an All projects page with each project's counts, and search across all projects; remove a project from the list.
+  - code: `src/ui/App.tsx`
+  - code: `src/ui/route.ts`
+  - code: `src/ui/api.ts`
+  - code: `src/ui/ProjectsPage.tsx`
+  - code: `src/ui/styles.css`
+  - code: `test/ui.test.ts`
+  - estimate: 3h
+  - added: 2026-12-05T03:17:53.277Z by AI
+- [ ] Docs, screenshots and hand check ^t6
+  - summary: Document the project list and the reuse behaviour, regenerate screenshots with two sample projects, and check every page in light, dark and phone width.
+  - code: `README.md`
+  - code: `docs/dashboard.md`
+  - code: `docs/architecture.md`
+  - code: `CHANGELOG.md`
+  - code: `docs/media/*`
+  - estimate: 1h
+  - added: 2026-12-05T03:17:53.277Z by AI

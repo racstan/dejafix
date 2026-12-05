@@ -52,24 +52,32 @@ const hiddenFile = (file: string) => `${file}.hidden`;
 
 const byName = (a: ProjectEntry, b: ProjectEntry) => a.name.localeCompare(b.name) || a.root.localeCompare(b.root);
 
-/** Adds a project folder if it is not there yet (and shows it again if it was removed). Returns its entry. */
-export function registerProject(root: string, file = defaultRegistryFile()): ProjectEntry {
+/**
+ * Adds a project folder if it is not there yet. With `unhide` (the default) a project the person
+ * removed from the list comes back; without it, it stays removed (an agent starting there is not
+ * the person asking for it again). Returns its entry.
+ */
+export function registerProject(root: string, file = defaultRegistryFile(), unhide = true): ProjectEntry {
   const entry = projectEntry(root);
   const hidden = readList(hiddenFile(file), "hidden");
-  if (hidden.some((h) => h.id === entry.id)) writeList(hiddenFile(file), "hidden", hidden.filter((h) => h.id !== entry.id));
+  if (hidden.some((h) => h.id === entry.id)) {
+    if (!unhide) return entry;
+    writeList(hiddenFile(file), "hidden", hidden.filter((h) => h.id !== entry.id));
+  }
   const list = readList(file, "projects");
   if (!list.some((p) => p.id === entry.id)) writeList(file, "projects", [...list, entry]);
   return entry;
 }
 
 /**
- * For a `.dejafix` folder that exists: registers its project folder. Never throws.
+ * For a `.dejafix` folder that exists: registers its project folder (a removed one stays removed
+ * unless `unhide`). Never throws.
  * Gives the entry, or undefined when there is nothing to register.
  */
-export function registerIfProject(projectDir: string, file?: string): ProjectEntry | undefined {
+export function registerIfProject(projectDir: string, opts: { file?: string; unhide?: boolean } = {}): ProjectEntry | undefined {
   try {
     if (basename(resolve(projectDir)) !== ROOT_NAME || !existsSync(projectDir)) return undefined;
-    return registerProject(dirname(resolve(projectDir)), file);
+    return registerProject(dirname(resolve(projectDir)), opts.file, opts.unhide ?? false);
   } catch {
     return undefined;
   }

@@ -69,7 +69,7 @@ export async function runDashboardCommand(args: string[], io: IO = defaultIO()):
     }
   }
   const service = io.service();
-  const entry = registerIfProject(service.store.projectDir); // never fails; undefined outside a project
+  const entry = registerIfProject(service.store.projectDir, { unhide: true }); // never fails; undefined outside a project
 
   // Reuse a dashboard that already runs: the port asked for, else 4660 (or DEJAFIX_PORT) and the ten after it.
   if (port !== 0) {

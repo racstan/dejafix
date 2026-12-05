@@ -78,12 +78,22 @@ describe("registry", () => {
 
   it("registerIfProject needs an existing .dejafix and never throws", () => {
     const a = folder("alpha");
-    expect(registerIfProject(join(a, ".dejafix"), file)?.root).toBe(a);
-    expect(registerIfProject(join(folder("bare", false), ".dejafix"), file)).toBeUndefined();
-    expect(registerIfProject(join(a, "elsewhere"), file)).toBeUndefined();
+    expect(registerIfProject(join(a, ".dejafix"), { file })?.root).toBe(a);
+    expect(registerIfProject(join(folder("bare", false), ".dejafix"), { file })).toBeUndefined();
+    expect(registerIfProject(join(a, "elsewhere"), { file })).toBeUndefined();
     // a registry path that cannot be written (its parent is a file) is swallowed
     writeFileSync(join(tmp, "blocker"), "x");
-    expect(registerIfProject(join(a, ".dejafix"), join(tmp, "blocker", "projects.json"))).toBeUndefined();
+    expect(registerIfProject(join(a, ".dejafix"), { file: join(tmp, "blocker", "projects.json") })).toBeUndefined();
+  });
+
+  it("a removed project stays removed when an agent starts there, and comes back on unhide", () => {
+    const a = folder("alpha");
+    registerProject(a, file);
+    removeProject(a, file);
+    expect(registerIfProject(join(a, ".dejafix"), { file })?.root).toBe(a);
+    expect(listProjects(file)).toEqual([]);
+    registerIfProject(join(a, ".dejafix"), { file, unhide: true });
+    expect(listProjects(file).map((p) => p.root)).toEqual([a]);
   });
 
   it("DEJAFIX_REGISTRY overrides the default file", () => {
