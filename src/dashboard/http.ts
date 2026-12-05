@@ -13,7 +13,7 @@ import { watchRoot } from "./watch.js";
 
 export interface DashboardOptions {
   service?: Service;
-  /** 0 picks any free port (tests). Default DEJAFIX_PORT or 4848; taken ports are skipped up to +10. */
+  /** 0 picks any free port (tests). Default DEJAFIX_PORT or 4660; taken ports are skipped up to +10. */
   port?: number;
   /** Only loopback addresses are accepted. */
   host?: "127.0.0.1" | "::1";
@@ -133,7 +133,7 @@ export async function startDashboard(opts: DashboardOptions): Promise<Dashboard>
     })();
   });
 
-  const base = opts.port ?? (process.env.DEJAFIX_PORT ? Number(process.env.DEJAFIX_PORT) : 4848);
+  const base = opts.port ?? (process.env.DEJAFIX_PORT ? Number(process.env.DEJAFIX_PORT) : 4660);
   const last = base === 0 ? 0 : base + 10;
   let port = base;
   for (;;) {

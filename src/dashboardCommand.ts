@@ -9,7 +9,7 @@ import { startDashboard } from "./dashboard/http.js";
 
 export const DASHBOARD_USAGE = `Usage: dejafix dashboard [--port n] [--no-open] [--global]
 
-Serves the web dashboard on http://localhost:<port>/ (default 4848, or $DEJAFIX_PORT; the next free
+Serves the web dashboard on http://localhost:<port>/ (default 4660, or $DEJAFIX_PORT; the next free
 port is used if it is taken). It only listens on this computer.
   --port n    use this port (0 picks a free one)
   --no-open   do not open the browser

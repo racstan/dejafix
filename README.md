@@ -28,7 +28,7 @@ It works with any app that supports [MCP](https://modelcontextprotocol.io): Clau
 
 ```bash
 npx dejafix init          # creates .dejafix/ and prints the MCP config for your AI tool
-npx dejafix dashboard     # opens the dashboard at http://localhost:4848
+npx dejafix dashboard     # opens the dashboard at http://localhost:4660
 ```
 
 `init` lists what it will change and asks once (`--yes` skips the question). Add `--hook` to let Claude Code look up failed shell commands by itself, and `--global` to set up a runbook in `~/.dejafix` that all your projects share.

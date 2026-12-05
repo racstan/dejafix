@@ -4,7 +4,7 @@
 agents found, search for an error, edit or retire old fixes, and add your own.
 
 ```
-dejafix dashboard            # opens http://localhost:4848/
+dejafix dashboard            # opens http://localhost:4660/
 dejafix dashboard --no-open  # just print the address
 dejafix dashboard --global   # start on the global runbook
 ```

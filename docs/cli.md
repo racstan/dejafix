@@ -53,7 +53,7 @@ fixes, this week's lookups, the top problems and the lookups nothing matched.
 ## dashboard
 
 `dejafix dashboard [--port n] [--no-open] [--global]` serves the dashboard on
-`http://localhost:4848` (or `$DEJAFIX_PORT`; the next free port if it is taken). `--port 0` picks any
+`http://localhost:4660` (or `$DEJAFIX_PORT`; the next free port if it is taken). `--port 0` picks any
 free port. Ctrl+C stops it. See [dashboard.md](dashboard.md).
 
 ## Environment
@@ -61,4 +61,4 @@ free port. Ctrl+C stops it. See [dashboard.md](dashboard.md).
 | Variable | What it does |
 | --- | --- |
 | `DEJAFIX_HOME` | Where the global runbook lives (default `~/.dejafix`). |
-| `DEJAFIX_PORT` | The dashboard's port (default 4848). |
+| `DEJAFIX_PORT` | The dashboard's port (default 4660). |

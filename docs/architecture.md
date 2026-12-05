@@ -66,7 +66,7 @@ into `.claude/settings.json`, idempotent); `initCommand.ts` shows the plan, asks
 
 ## Dashboard (src/dashboard/, dashboardCommand.ts)
 `dejafix dashboard [--port n] [--no-open] [--global]` starts `startDashboard` (http.ts) on Node's `http`,
-bound to 127.0.0.1 only. Port 4848 or `DEJAFIX_PORT`, the next free one up to +10; `port: 0` for tests.
+bound to 127.0.0.1 only. Port 4660 or `DEJAFIX_PORT`, the next free one up to +10; `port: 0` for tests.
 It serves `uiDir` (`dist/ui`; unknown non-/api paths get index.html so client routes work, traversal
 falls back to index.html) and a JSON API. `views.ts` builds every view from `Service` as pure functions;
 `routes.ts` is the route table (one file per area in `routes/`: info, summary, entries, search, stale);

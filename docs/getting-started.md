@@ -44,7 +44,7 @@ To have your agent use them without being asked, add a line to its instructions 
 npx dejafix dashboard
 ```
 
-The dashboard opens at http://localhost:4848. Fixes agents propose wait in the **Review queue**:
+The dashboard opens at http://localhost:4660. Fixes agents propose wait in the **Review queue**:
 approve, edit or reject each one. Only approved fixes are returned by `lookup`. See
 [dashboard.md](dashboard.md).
 
