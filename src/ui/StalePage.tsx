@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { api } from "./api.js";
 import { ago } from "./format.js";
-import { Confirm, Empty, ErrorBox, Link, Loading, Notice, PageHead, ScopeTag, asMessage, entryRoute, useNav } from "./parts.js";
+import { Confirm, Empty, ErrorBox, Link, Loading, Notice, PageHead, ScopeTag, asMessage, entryRoute, FillBox, useNav } from "./parts.js";
 import { useResource } from "./useResource.js";
 
 export function StalePage() {
@@ -38,7 +38,7 @@ export function StalePage() {
       ) : res.data.entries.length === 0 ? (
         <Empty title="Nothing is stale">Every approved fix has been used lately and matches your tool versions.</Empty>
       ) : (
-        <div className="scroll-box capped" tabIndex={0}>
+        <FillBox>
         <ul className="list">
           {res.data.entries.map((e) => {
             const k = `${e.scope}:${e.id}`;
@@ -60,7 +60,7 @@ export function StalePage() {
             );
           })}
         </ul>
-        </div>
+        </FillBox>
       )}
     </div>
   );

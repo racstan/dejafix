@@ -122,4 +122,34 @@ export function Confirm({ text, yes, onYes, onNo, busy }: { text: string; yes: s
   );
 }
 
-export const asMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+/** The page padding under the box, so filling the window never makes the page scroll. */
+const bottomPad = (el: HTMLElement): number => {
+  const page = el.closest<HTMLElement>(".page");
+  return (page ? parseFloat(getComputedStyle(page).paddingBottom) : 0) + 2;
+};
+
+/**
+ * A list box that fills the window from where it starts down to the bottom of the main area and
+ * scrolls inside, so the page itself does not scroll. On phones (one column) it keeps a plain cap.
+ */
+export function FillBox({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const main = el?.closest<HTMLElement>(".main");
+    if (!el || !main) return;
+    const fit = () => {
+      if (matchMedia("(max-width: 640px)").matches) { el.style.maxHeight = ""; return; }
+      const top = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+      el.style.maxHeight = `${Math.max(240, main.clientHeight - top - bottomPad(el))}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(main);
+    if (el.parentElement) ro.observe(el.parentElement);
+    return () => ro.disconnect();
+  }, []);
+  return <div ref={ref} className="scroll-box capped" tabIndex={0}>{children}</div>;
+}
+
+export const asMessage =(e: unknown): string => (e instanceof Error ? e.message : String(e));

@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { EntryStatus } from "../types.js";
 import { api } from "./api.js";
 import { ago } from "./format.js";
-import { Empty, ErrorBox, Link, Loading, PageHead, Pill, ScopeTag, entryRoute, useNav } from "./parts.js";
+import { Empty, ErrorBox, Link, Loading, PageHead, Pill, ScopeTag, entryRoute, FillBox, useNav } from "./parts.js";
 import { useResource } from "./useResource.js";
 
 type Tab = EntryStatus | "all";
@@ -47,7 +47,7 @@ export function EntriesPage() {
             {filter.trim() ? "Try fewer words, or clear the filter." : "Add one by hand, or let agents propose them."}
           </Empty>
         ) : (
-          <div className="scroll-box capped" tabIndex={0}>
+          <FillBox>
           <ul className="list">
             {res.data.entries.map((e) => (
               <li key={`${e.scope}:${e.id}`}>
@@ -62,7 +62,7 @@ export function EntriesPage() {
               </li>
             ))}
           </ul>
-          </div>
+          </FillBox>
         )}
       </div>
     </div>

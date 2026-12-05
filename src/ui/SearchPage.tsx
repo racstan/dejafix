@@ -2,7 +2,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { type SearchData, api } from "./api.js";
 import { Markdown } from "./markdown.js";
-import { Chips, Empty, Link, Notice, PageHead, Pill, ScopeTag, asMessage, entryRoute, useNav } from "./parts.js";
+import { Chips, Empty, Link, Notice, PageHead, Pill, ScopeTag, asMessage, entryRoute, FillBox, useNav } from "./parts.js";
 
 export function SearchPage({ text: initial }: { text: string }) {
   const nav = useNav();
@@ -93,7 +93,7 @@ export function SearchPage({ text: initial }: { text: string }) {
                 An agent would be told there is no known fix.
               </Empty>
             ) : (
-              <div className="scroll-box capped" tabIndex={0}>
+              <FillBox>
               <ul className="results">
                 {result.matches.map((m) => {
                   const pct = Math.round(m.score * 100);
@@ -118,7 +118,7 @@ export function SearchPage({ text: initial }: { text: string }) {
                   );
                 })}
               </ul>
-              </div>
+              </FillBox>
             )}
           </section>
 

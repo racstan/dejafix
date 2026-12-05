@@ -5,7 +5,7 @@ import { type SimilarEntry, type Summary, api } from "./api.js";
 import { EditForm, EntryText } from "./entryParts.js";
 import { ago, fullDate } from "./format.js";
 import { Icon } from "./Icon.js";
-import { Chips, Confirm, Empty, ErrorBox, Link, Loading, Notice, PageHead, Pill, Redactions, ScopeTag, asMessage, entryRoute, useNav } from "./parts.js";
+import { Chips, Confirm, Empty, ErrorBox, Link, Loading, Notice, PageHead, Pill, Redactions, ScopeTag, asMessage, entryRoute, FillBox, useNav } from "./parts.js";
 import { useResource } from "./useResource.js";
 
 const keyOf = (e: { scope: string; id: string }) => `${e.scope}:${e.id}`;
@@ -236,7 +236,7 @@ export function ReviewPage() {
       ) : (
         <>
           <p className="hint">Keys on the highlighted card: <kbd>a</kbd> approve, <kbd>e</kbd> edit, <kbd>r</kbd> reject (press again to confirm), <kbd>Esc</kbd> cancel.</p>
-          <div className="scroll-box capped" tabIndex={0}>
+          <FillBox>
           <div className="review-list">
             {items.map((item) => {
               const k = keyOf(item);
@@ -259,7 +259,7 @@ export function ReviewPage() {
               );
             })}
           </div>
-          </div>
+          </FillBox>
         </>
       )}
     </div>
