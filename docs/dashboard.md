@@ -18,6 +18,7 @@ It only listens on `localhost`. Nothing is sent anywhere, and the page uses no o
 - **Paste an error...** searches. Press Enter and you land on the Search page with the text filled in.
 - The **dot** is green while the page is live and red if it lost touch with dejafix.
 - The **theme button** goes System, Light, Dark and remembers your choice.
+- The **☰ button** at the left of the top bar (or the `[` key) hides and shows the sidebar and remembers it; on a phone it opens the sidebar as a drawer.
 
 ## The pages
 

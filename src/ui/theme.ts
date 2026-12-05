@@ -1,5 +1,5 @@
 // Theme choice: System, Light or Dark, saved in localStorage "dejafix.theme". index.html applies it
-// before the first paint; this keeps it up to date. <html data-theme> is "vibrant" (light) or "dark".
+// before the first paint; this keeps it up to date. <html data-theme> is "light" or "dark".
 
 export type ThemeChoice = "system" | "light" | "dark";
 export const THEME_KEY = "dejafix.theme";
@@ -9,8 +9,8 @@ export const nextTheme = (c: ThemeChoice): ThemeChoice => ORDER[(ORDER.indexOf(c
 
 export const parseTheme = (v: string | null | undefined): ThemeChoice => (v === "light" || v === "dark" ? v : "system");
 
-export const resolveTheme = (c: ThemeChoice, systemDark: boolean): "vibrant" | "dark" =>
-  c === "dark" || (c === "system" && systemDark) ? "dark" : "vibrant";
+export const resolveTheme = (c: ThemeChoice, systemDark: boolean): "light" | "dark" =>
+  c === "dark" || (c === "system" && systemDark) ? "dark" : "light";
 
 export const themeLabel = (c: ThemeChoice): string => (c === "system" ? "System" : c === "light" ? "Light" : "Dark");
 

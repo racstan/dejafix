@@ -236,6 +236,7 @@ export function ReviewPage() {
       ) : (
         <>
           <p className="hint">Keys on the highlighted card: <kbd>a</kbd> approve, <kbd>e</kbd> edit, <kbd>r</kbd> reject (press again to confirm), <kbd>Esc</kbd> cancel.</p>
+          <div className="scroll-box capped" tabIndex={0}>
           <div className="review-list">
             {items.map((item) => {
               const k = keyOf(item);
@@ -257,6 +258,7 @@ export function ReviewPage() {
                 />
               );
             })}
+          </div>
           </div>
         </>
       )}

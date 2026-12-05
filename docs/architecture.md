@@ -91,7 +91,7 @@ network, fonts or CDNs. `src/ui` is type-checked by tsconfig.json but excluded f
   `api.ts` (typed client; every POST sends `x-dejafix: <kind>` and the page token from
   `<meta name="dejafix-token">`; add/edit hand 409/422 back as results), `markdown.tsx` (React elements only,
   never raw HTML, links shown as text), `theme.ts` (`dejafix.theme` = system|light|dark, `<html data-theme>` =
-  vibrant|dark), `format.ts`.
+  light|dark), `format.ts`.
 - `live.ts`: one shared EventSource on `/api/events`, closed while the tab is hidden; `change` makes
   `useResource` (`useResource.ts`) fetch again quietly. The live dot is green when connected, red when lost.
 - `App.tsx`: top bar (scope switch Project/Global/Both, search, live dot, theme), sidebar with counts, and

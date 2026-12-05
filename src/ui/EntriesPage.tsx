@@ -47,6 +47,7 @@ export function EntriesPage() {
             {filter.trim() ? "Try fewer words, or clear the filter." : "Add one by hand, or let agents propose them."}
           </Empty>
         ) : (
+          <div className="scroll-box capped" tabIndex={0}>
           <ul className="list">
             {res.data.entries.map((e) => (
               <li key={`${e.scope}:${e.id}`}>
@@ -61,6 +62,7 @@ export function EntriesPage() {
               </li>
             ))}
           </ul>
+          </div>
         )}
       </div>
     </div>

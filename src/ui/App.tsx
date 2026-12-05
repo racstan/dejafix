@@ -15,6 +15,9 @@ import { StalePage } from "./StalePage.js";
 import { type ThemeChoice, applyTheme, loadTheme, nextTheme, themeLabel } from "./theme.js";
 import { useResource } from "./useResource.js";
 
+const SIDEBAR_KEY = "dejafix.sidebar-collapsed";
+const isPhone = () => matchMedia("(max-width: 900px)").matches;
+
 const readLocation = (): Location => parseLocation(window.location.pathname, window.location.search);
 
 const SCOPES: { key: ScopeSel; label: string }[] = [
@@ -28,12 +31,36 @@ const TITLES: Record<string, string> = { home: "Home", review: "Review queue", s
 export function App() {
   const [loc, setLoc] = useState<Location>(readLocation);
   const [menuOpen, setMenuOpen] = useState(false);
+  // On a wide window the sidebar can be folded away (remembered); on a narrow one it is a drawer instead.
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try { return localStorage.getItem(SIDEBAR_KEY) === "1"; } catch { return false; }
+  });
+  const toggleSidebar = useCallback(() => {
+    if (isPhone()) { setMenuOpen((o) => !o); return; }
+    setCollapsed((c) => {
+      try { if (c) localStorage.removeItem(SIDEBAR_KEY); else localStorage.setItem(SIDEBAR_KEY, "1"); } catch { /* not remembered */ }
+      return !c;
+    });
+  }, []);
   const [theme, setTheme] = useState<ThemeChoice>(loadTheme);
   const live = useLiveStatus();
   const main = useRef<HTMLElement>(null);
 
   const info = useResource(() => api.info(), "info");
   const summary = useResource(() => api.summary(loc.scope), loc.scope);
+
+  // "[" folds the sidebar (not while typing); Escape closes the drawer.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setMenuOpen(false); return; }
+      if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      toggleSidebar();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggleSidebar]);
 
   useEffect(() => {
     const onPop = () => setLoc(readLocation());
@@ -121,6 +148,10 @@ export function App() {
         <button type="button" className="iconbtn menu-btn-phone" aria-label="Open the menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
           <Icon name={menuOpen ? "close" : "menu"} size={18} />
         </button>
+        <button type="button" className="iconbtn side-toggle" aria-label={collapsed ? "Show the sidebar" : "Hide the sidebar"} aria-expanded={!collapsed}
+          title={`${collapsed ? "Show" : "Hide"} the sidebar (shortcut: [ )`} onClick={toggleSidebar}>
+          <Icon name="menu" size={18} />
+        </button>
         <a className="brand" href={formatPath({ name: "home" }, loc.scope)} onClick={link({ name: "home" })}>
           <img className="mark" src="/favicon.svg" alt="" width={26} height={26} />
           <span className="word">dejafix</span>
@@ -145,12 +176,11 @@ export function App() {
           })}
         </div>
 
+        <span className="sp" />
         <form className="search" role="search" onSubmit={onSearch}>
           <label className="visually-hidden" htmlFor="top-search">Search for an error</label>
           <input id="top-search" type="search" placeholder="Paste an error…" value={query} onChange={(e) => setQuery(e.target.value)} />
         </form>
-
-        <span className="sp" />
         <span
           className={`live ${live === "on" ? "" : live === "off" ? "off" : "connecting"}`}
           role="status"
@@ -173,7 +203,7 @@ export function App() {
         </button>
       </header>
 
-      <div className={`shell ${menuOpen ? "side-open" : ""}`}>
+      <div className={`shell ${menuOpen ? "side-open" : ""} ${collapsed ? "collapsed" : ""}`}>
         <nav className="sidebar" aria-label="Main">
           <ul className="side-nav">
             {items.map((it) => (

@@ -37,11 +37,12 @@ export function HomePage() {
       </div>
 
       <div className="home-grid">
-        <section className="section">
+        <section className="section panel tall">
           <h2>Most used fixes</h2>
           {summary.mostUsed.length === 0 ? (
             <Empty title="No fix used yet">When an agent uses a fix, it shows up here.</Empty>
           ) : (
+            <div className="scroll-box" tabIndex={0}>
             <ul className="list">
               {summary.mostUsed.map((e) => (
                 <li key={`${e.scope}:${e.id}`}>
@@ -53,14 +54,16 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
+            </div>
           )}
         </section>
 
-        <section className="section">
+        <section className="section panel tall">
           <h2>Recent lookups</h2>
           {summary.recentLookups.length === 0 ? (
             <Empty title="No lookups yet">Agents ask here when they hit an error.</Empty>
           ) : (
+            <div className="scroll-box" tabIndex={0}>
             <ul className="list">
               {summary.recentLookups.map((l, i) => (
                 <li key={`${l.at}-${i}`} className="lookup-row">
@@ -72,14 +75,16 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
+            </div>
           )}
         </section>
 
-        <section className="section">
+        <section className="section panel short">
           <h2>Problems seen most often this week</h2>
           {summary.topProblems.length === 0 ? (
             <Empty title="Quiet week">Nothing has been looked up in the last 7 days.</Empty>
           ) : (
+            <div className="scroll-box" tabIndex={0}>
             <ul className="list">
               {summary.topProblems.map((p) => (
                 <li key={p.query} className="lookup-row">
@@ -91,14 +96,16 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
+            </div>
           )}
         </section>
 
-        <section className="section">
+        <section className="section panel short">
           <h2>Lookups with no answer this week</h2>
           {summary.unmatched.length === 0 ? (
             <Empty title="No gaps">Every lookup this week found a fix.</Empty>
           ) : (
+            <div className="scroll-box" tabIndex={0}>
             <ul className="list">
               {summary.unmatched.map((g) => (
                 <li key={g.query} className="lookup-row with-button">
@@ -112,6 +119,7 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
+            </div>
           )}
         </section>
       </div>

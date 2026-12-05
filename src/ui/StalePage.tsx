@@ -38,6 +38,7 @@ export function StalePage() {
       ) : res.data.entries.length === 0 ? (
         <Empty title="Nothing is stale">Every approved fix has been used lately and matches your tool versions.</Empty>
       ) : (
+        <div className="scroll-box capped" tabIndex={0}>
         <ul className="list">
           {res.data.entries.map((e) => {
             const k = `${e.scope}:${e.id}`;
@@ -59,6 +60,7 @@ export function StalePage() {
             );
           })}
         </ul>
+        </div>
       )}
     </div>
   );

@@ -93,6 +93,7 @@ export function SearchPage({ text: initial }: { text: string }) {
                 An agent would be told there is no known fix.
               </Empty>
             ) : (
+              <div className="scroll-box capped" tabIndex={0}>
               <ul className="results">
                 {result.matches.map((m) => {
                   const pct = Math.round(m.score * 100);
@@ -117,6 +118,7 @@ export function SearchPage({ text: initial }: { text: string }) {
                   );
                 })}
               </ul>
+              </div>
             )}
           </section>
 

@@ -134,8 +134,8 @@ describe("theme", () => {
   });
   it("resolves to the two looks", () => {
     expect(resolveTheme("system", true)).toBe("dark");
-    expect(resolveTheme("system", false)).toBe("vibrant");
-    expect(resolveTheme("light", true)).toBe("vibrant");
+    expect(resolveTheme("system", false)).toBe("light");
+    expect(resolveTheme("light", true)).toBe("light");
     expect(resolveTheme("dark", false)).toBe("dark");
   });
   it("ignores a bad saved value", () => {
