@@ -4,6 +4,10 @@ All notable changes to dejafix.
 
 ## Unreleased
 
+## 0.1.2 · README
+
+- The README on npm matches the one on GitHub.
+
 ## 0.1.1 · License
 
 - **dejafix is licensed under the [PolyForm Noncommercial License 1.0.0](https://github.com/racstan/dejafix/blob/main/LICENSE.md):** free for personal and other noncommercial use; use in or for a business needs a commercial license from the author.

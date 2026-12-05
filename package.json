@@ -1,6 +1,6 @@
 {
   "name": "dejafix",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Déjà fix: a team-owned runbook of known problems and fixes, looked up by symptom. For AI coding agents and the people who work with them.",
   "author": "Rachit Asthana",
   "repository": {
