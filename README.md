@@ -8,6 +8,8 @@
 <p align="center"><b>Déjà fix: "we've seen this error before."</b><br>
 A team-owned runbook of known problems and their fixes, looked up by error text, for AI coding agents and the people who work with them.</p>
 
+<p align="center"><b>Free for personal use.</b> Using it in a business, or selling, hosting or building a product on it, needs a license from the author, which may come with a fee that we agree on together: <a href="https://github.com/racstan/dejafix/issues/new?template=commercial_license.yml">ask for one</a>.</p>
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/racstan/dejafix/main/docs/media/demo.gif" alt="Pasting a port-in-use error into the dashboard finds the team's fix; then a person approves a fix an agent proposed" width="900">
   <br><sub>Paste an error, get the team's fix, approve what agents found. (<a href="https://github.com/racstan/dejafix/blob/main/docs/media/demo.mp4">MP4</a>)</sub>
@@ -237,4 +239,13 @@ Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](https://
 
 ## License
 
-[MIT](https://github.com/racstan/dejafix/blob/main/LICENSE.md). If dejafix saves you time, you can [buy me a coffee](https://buymeacoffee.com/rachitasthana).
+Copyright (C) 2026 Rachit Asthana
+
+dejafix is licensed under the [PolyForm Noncommercial License 1.0.0](https://github.com/racstan/dejafix/blob/main/LICENSE.md).
+
+- **Free, no need to ask:** personal use with no commercial application (your own projects, study, research, hobbies), and use by charities, schools, public research bodies and government institutions. You may use, change and share it for these.
+- **Needs a commercial license from the author:** any other use. That includes using it in or for a company, for paid client work, and selling it, hosting it for others, or building a product or service on it, changed or not. A commercial license may come with a fee, which we work out together when you ask. **[Ask for a commercial license](https://github.com/racstan/dejafix/issues/new?template=commercial_license.yml).**
+
+Without that license, commercial use is not allowed. See [LICENSE.md](https://github.com/racstan/dejafix/blob/main/LICENSE.md) for the full terms. Version 0.1.0 was released under the MIT license, and copies of that version keep that license.
+
+If dejafix saves you time, you can [buy me a coffee](https://buymeacoffee.com/rachitasthana).
