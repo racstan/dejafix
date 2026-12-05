@@ -15,7 +15,7 @@ Usage: dejafix [command]
   list                 list entries                            [--status s] [--global] [--json]
   stats                counts, top problems, lookups           [--json]
   dashboard            open the web dashboard                  [--port n] [--no-open] [--global]
-  hook post-bash       Claude Code PostToolUse hook (reads JSON on stdin)
+  hook post-bash       Claude Code hook for failed Bash commands (reads JSON on stdin)
   --version, --help
 
 Run "dejafix <command> --help" for details.`;

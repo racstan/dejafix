@@ -114,7 +114,7 @@ export function planInit(i: InitInput): InitPlan {
   if (i.hook) {
     const path = i.global ? join(i.home, ".claude", "settings.json") : join(i.folder, ".claude", "settings.json");
     const merged = mergeHook(i.settingsText, i.platform);
-    if (merged.changed) changes.push({ kind: "file", path, text: merged.text, description: `Add a PostToolUse hook (Bash) to ${path}: ${hookCommand(i.platform)}` });
+    if (merged.changed) changes.push({ kind: "file", path, text: merged.text, description: `Add a Bash hook (PostToolUse and PostToolUseFailure) to ${path}: ${hookCommand(i.platform)}` });
   }
   return {
     root,
