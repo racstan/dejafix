@@ -81,6 +81,40 @@ or in `.mcp.json` at the root of your project:
 
 On Windows, use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "dejafix"]` (and `claude mcp add dejafix -- cmd /c npx -y dejafix`). `dejafix init` prints the right one for your computer.
 
+### Run it with Docker
+
+Would you rather not install Node? dejafix also comes as a Docker image, `ghcr.io/racstan/dejafix` (also on Docker Hub as `rachitasthana/dejafix`), for `linux/amd64` and `linux/arm64`. Your AI app starts a container for each conversation, so you save the command once. Your project folder is mounted into the container, because that is where `.dejafix/` is kept; the global runbook and the project list go in the `dejafix-data` volume.
+
+**Claude Code**, in your project's folder (macOS or Linux):
+
+```bash
+claude mcp add dejafix -- docker run -i --rm -v "$PWD:$PWD" -w "$PWD" -v dejafix-data:/data ghcr.io/racstan/dejafix
+```
+
+**Other apps**, in their MCP settings, with your project's folder in place of `/path/to/project`:
+
+```json
+{
+  "mcpServers": {
+    "dejafix": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-v", "/path/to/project:/path/to/project", "-w", "/path/to/project",
+        "-v", "dejafix-data:/data", "ghcr.io/racstan/dejafix"]
+    }
+  }
+}
+```
+
+On Windows, mount the folder under `/work`: `-v "C:\Projects\shop:/work/shop" -w /work/shop`.
+
+**The dashboard**, at http://localhost:4660:
+
+```bash
+docker run -d --name dejafix --restart unless-stopped -v "$PWD:$PWD" -w "$PWD" -v dejafix-data:/data -p 127.0.0.1:4660:4660 ghcr.io/racstan/dejafix dashboard --no-open
+```
+
+Publish the port on `127.0.0.1` only, and use the same number on both sides of `-p` (the dashboard only answers requests for `localhost:<its port>`). Other commands work the same way: `docker run --rm -v "$PWD:$PWD" -w "$PWD" ghcr.io/racstan/dejafix lookup "<error>"`.
+
 ## How it works
 
 ```

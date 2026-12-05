@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { type Dashboard, startDashboard } from "../src/dashboard/http.js";
+import { type Dashboard, dashboardHost, startDashboard } from "../src/dashboard/http.js";
 import { dashboardToken } from "../src/dashboard/respond.js";
 import { formatLookup } from "../src/server.js";
 import { Service } from "../src/service.js";
@@ -358,4 +358,14 @@ describe("live updates", () => {
     expect(await ev.until("event: change", 8000)).toBe(true);
     ctl.abort();
   }, 15000);
+});
+
+describe("dashboardHost", () => {
+  it("is loopback unless the Docker image allows every address", () => {
+    expect(dashboardHost({})).toBe("127.0.0.1");
+    expect(dashboardHost({ DEJAFIX_HOST: "::1" })).toBe("::1");
+    expect(dashboardHost({ DEJAFIX_HOST: "0.0.0.0", DEJAFIX_CONTAINER: "1" })).toBe("0.0.0.0");
+    expect(() => dashboardHost({ DEJAFIX_HOST: "0.0.0.0" })).toThrow(/only listens on localhost/);
+    expect(() => dashboardHost({ DEJAFIX_HOST: "192.168.1.5", DEJAFIX_CONTAINER: "1" })).toThrow(/only listens on localhost/);
+  });
 });

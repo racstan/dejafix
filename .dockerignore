@@ -1,0 +1,15 @@
+# Only what the image build needs goes to Docker: the sources, the build scripts and package files.
+node_modules
+dist
+.git
+.github
+.progressor
+.claude
+.dejafix
+.mcp.json
+docs
+test
+coverage
+*.log
+Dockerfile
+.dockerignore

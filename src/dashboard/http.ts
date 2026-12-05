@@ -1,4 +1,5 @@
-// The dashboard server: Node's http, bound to 127.0.0.1 only. Serves the built UI, the JSON API
+// The dashboard server: Node's http, bound to 127.0.0.1 only (in the Docker image: every address of the
+// container, whose port is published on the host's 127.0.0.1; see dashboardHost). Serves the built UI, the JSON API
 // (routes.ts) and a server-sent-events stream that tells open pages when the runbook changed.
 // Security: Host must be localhost (DNS rebinding), every POST needs the page's token (respond.ts).
 import { readFileSync, statSync } from "node:fs";
@@ -16,7 +17,7 @@ export interface DashboardOptions {
   service?: Service;
   /** 0 picks any free port (tests). Default DEJAFIX_PORT or 4660; taken ports are skipped up to +10. */
   port?: number;
-  /** Only loopback addresses are accepted. */
+  /** Loopback only; default dashboardHost(). */
   host?: "127.0.0.1" | "::1";
   /** Folder holding the built page (index.html, app.js, styles.css, favicon.svg). */
   uiDir: string;
@@ -96,9 +97,20 @@ function listen(server: Server, port: number, host: string): Promise<"ok" | "in 
   });
 }
 
+/**
+ * The address the dashboard listens on: 127.0.0.1, unless DEJAFIX_HOST names another loopback address,
+ * or, only inside the Docker image (DEJAFIX_CONTAINER=1), every address (0.0.0.0 or ::), so Docker can
+ * forward the port published on the host's 127.0.0.1. Anything else is refused.
+ */
+export function dashboardHost(env: NodeJS.ProcessEnv = process.env): string {
+  const host = env.DEJAFIX_HOST?.trim() || "127.0.0.1";
+  if (host === "127.0.0.1" || host === "::1") return host;
+  if ((host === "0.0.0.0" || host === "::") && env.DEJAFIX_CONTAINER === "1") return host;
+  throw new Error(`The dashboard only listens on localhost (DEJAFIX_HOST is "${host}").`);
+}
+
 export async function startDashboard(opts: DashboardOptions): Promise<Dashboard> {
-  const host = opts.host ?? "127.0.0.1";
-  if (host !== "127.0.0.1" && host !== "::1") throw new Error("The dashboard only listens on localhost.");
+  const host = opts.host ?? dashboardHost();
   const service = opts.service ?? new Service(new Store({ projectDir: opts.projectDir, globalDir: opts.globalDir }));
   const hub = new ProjectsHub(service, opts.registryFile);
   const clients = new Set<ServerResponse>();

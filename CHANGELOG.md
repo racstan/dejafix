@@ -4,6 +4,8 @@ All notable changes to dejafix.
 
 ## Unreleased
 
+- **Docker image**: `ghcr.io/racstan/dejafix` (and `rachitasthana/dejafix` on Docker Hub), for `linux/amd64` and `linux/arm64`, published with every release. See "Run it with Docker" in the README.
+
 ## 0.1.2 · README
 
 - The README on npm matches the one on GitHub.

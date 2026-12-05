@@ -75,7 +75,8 @@ throws and is what `dejafix init`, `dejafix dashboard` and the MCP server (`serv
 
 ## Dashboard (src/dashboard/, dashboardCommand.ts)
 `dejafix dashboard [--port n] [--no-open] [--global]` starts `startDashboard` (http.ts) on Node's `http`,
-bound to 127.0.0.1 only. Port 4660 or `DEJAFIX_PORT`, the next free one up to +10; `port: 0` for tests.
+bound to 127.0.0.1 only (`dashboardHost`: `DEJAFIX_HOST` may name `::1`, or `0.0.0.0`/`::` only with
+`DEJAFIX_CONTAINER=1`, which the Docker image sets; its port is published on the host's 127.0.0.1). Port 4660 or `DEJAFIX_PORT`, the next free one up to +10; `port: 0` for tests.
 It serves `uiDir` (`dist/ui`; unknown non-/api paths get index.html so client routes work, traversal
 falls back to index.html) and a JSON API. `views.ts` builds every view from `Service` as pure functions;
 `routes.ts` is the route table (one file per area in `routes/`: info, summary, entries, search, stale);
@@ -128,3 +129,9 @@ network, fonts or CDNs. `src/ui` is type-checked by tsconfig.json but excluded f
   headless browser over the DevTools protocol (`lib/cdp.mjs`, `lib/dashboard.mjs`), draws a terminal for the CLI
   (`lib/terminal.mjs`) and calls the real MCP server for the agent flow. Every process of the world sees the user
   "Sam" (`lib/sample-user.mjs`), so no account name lands in a picture.
+
+## Docker image (Dockerfile, .github/workflows/publish.yml)
+Two-stage `node:22-alpine` build; runs `dist/cli.js` under tini as `node`, `DEJAFIX_HOME=/data` (a volume).
+`publish.yml`'s `docker` job pushes `ghcr.io/racstan/dejafix` (and `rachitasthana/dejafix` when the
+`DOCKERHUB_TOKEN` secret is set, with `docs/dockerhub.md` as its page) after npm on a release, or alone
+from "Run workflow"; versions already published are skipped.
