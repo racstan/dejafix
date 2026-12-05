@@ -7,6 +7,7 @@ import type { AddressInfo } from "node:net";
 import { extname, join, resolve, sep } from "node:path";
 import { Service } from "../service.js";
 import { Store } from "../store.js";
+import { ProjectsHub } from "./projects.js";
 import { dashboardToken, json } from "./respond.js";
 import { runRoute } from "./routes.js";
 import { watchRoot } from "./watch.js";
@@ -21,6 +22,10 @@ export interface DashboardOptions {
   uiDir: string;
   projectDir?: string;
   globalDir?: string;
+  /** Registry file listing the projects to serve (default: DEJAFIX_REGISTRY or `<global>/projects.json`). */
+  registryFile?: string;
+  /** How often the registry is re-read for projects registered after start (default 3 s). */
+  registryPollMs?: number;
 }
 
 export interface Dashboard {
@@ -95,6 +100,7 @@ export async function startDashboard(opts: DashboardOptions): Promise<Dashboard>
   const host = opts.host ?? "127.0.0.1";
   if (host !== "127.0.0.1" && host !== "::1") throw new Error("The dashboard only listens on localhost.");
   const service = opts.service ?? new Service(new Store({ projectDir: opts.projectDir, globalDir: opts.globalDir }));
+  const hub = new ProjectsHub(service, opts.registryFile);
   const clients = new Set<ServerResponse>();
   const send = (event: string, data: unknown) => {
     for (const c of clients) c.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
@@ -121,7 +127,7 @@ export async function startDashboard(opts: DashboardOptions): Promise<Dashboard>
           return;
         }
         if (path.startsWith("/api/") || path === "/api") {
-          if (!(await runRoute(service, req, res, url))) json(res, 404, { error: "No such endpoint." });
+          if (!(await runRoute(hub, req, res, url))) json(res, 404, { error: "No such endpoint." });
           return;
         }
         if (method === "POST") return json(res, 404, { error: "No such endpoint." });
@@ -143,7 +149,24 @@ export async function startDashboard(opts: DashboardOptions): Promise<Dashboard>
   }
   const actual = (server.address() as AddressInfo).port;
 
-  const stops = (["project", "global"] as const).map((scope) => watchRoot(service.store.dir(scope), () => send("change", { scope })));
+  // Watch every project's runbook plus the global one; re-read the registry now and then so projects
+  // registered after the start are picked up, and folders that went away are dropped.
+  const stops = new Map<string, () => void>();
+  const syncWatchers = () => {
+    const want = hub.watchTargets();
+    for (const [dir, stop] of stops) {
+      if (!want.has(dir)) {
+        stop();
+        stops.delete(dir);
+      }
+    }
+    for (const [dir, t] of want) {
+      if (!stops.has(dir)) stops.set(dir, watchRoot(dir, () => send("change", { scope: t.scope, project: t.project })));
+    }
+  };
+  syncWatchers();
+  const sync = setInterval(syncWatchers, opts.registryPollMs ?? 3000);
+  sync.unref();
   const ping = setInterval(() => {
     for (const c of clients) c.write(": ping\n\n");
   }, 25_000);
@@ -155,7 +178,8 @@ export async function startDashboard(opts: DashboardOptions): Promise<Dashboard>
     close: () =>
       new Promise<void>((done) => {
         clearInterval(ping);
-        for (const stop of stops) stop();
+        clearInterval(sync);
+        for (const stop of stops.values()) stop();
         for (const c of clients) c.end();
         clients.clear();
         server.close(() => done());

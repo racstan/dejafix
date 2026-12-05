@@ -54,7 +54,10 @@ fixes, this week's lookups, the top problems and the lookups nothing matched.
 
 `dejafix dashboard [--port n] [--no-open] [--global]` serves the dashboard on
 `http://localhost:4660` (or `$DEJAFIX_PORT`; the next free port if it is taken). `--port 0` picks any
-free port. Ctrl+C stops it. See [dashboard.md](dashboard.md).
+free port. Ctrl+C stops it. If a dejafix dashboard already answers on that port (`/api/info` says
+`app: "dejafix"`), the command reuses it: it adds this project to the list, prints and opens
+`http://localhost:4660/?project=<id>` and exits 0 instead of starting a second server. `dejafix init`,
+`dejafix dashboard` and the MCP server register the project they run in. See [dashboard.md](dashboard.md).
 
 ## Environment
 
@@ -62,3 +65,4 @@ free port. Ctrl+C stops it. See [dashboard.md](dashboard.md).
 | --- | --- |
 | `DEJAFIX_HOME` | Where the global runbook lives (default `~/.dejafix`). |
 | `DEJAFIX_PORT` | The dashboard's port (default 4660). |
+| `DEJAFIX_REGISTRY` | The list of projects the dashboard serves (default `<DEJAFIX_HOME>/projects.json`). |

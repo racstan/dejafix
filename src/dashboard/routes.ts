@@ -4,15 +4,19 @@
 // refused with 403 before it is handled. Thrown "No ..." errors answer 404, other errors 400.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Service } from "../service.js";
+import type { ProjectsHub } from "./projects.js";
 import { isFromDashboardPage, json, readJsonBody } from "./respond.js";
 import { entryRoutes } from "./routes/entries.js";
 import { infoRoutes } from "./routes/info.js";
+import { projectRoutes } from "./routes/projects.js";
 import { searchRoutes } from "./routes/search.js";
 import { staleRoutes } from "./routes/stale.js";
 import { summaryRoutes } from "./routes/summary.js";
 
 export interface RouteContext {
+  /** The project the request names with ?project=, else the default one. */
   service: Service;
+  hub: ProjectsHub;
   req: IncomingMessage;
   res: ServerResponse;
   url: URL;
@@ -30,10 +34,10 @@ export interface Route {
   handle(ctx: RouteContext): void | Promise<void>;
 }
 
-export const routes: Route[] = [...infoRoutes, ...summaryRoutes, ...entryRoutes, ...searchRoutes, ...staleRoutes];
+export const routes: Route[] = [...infoRoutes, ...projectRoutes, ...summaryRoutes, ...entryRoutes, ...searchRoutes, ...staleRoutes];
 
 /** Runs the route that matches, if any; false when none does. */
-export async function runRoute(service: Service, req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
+export async function runRoute(hub: ProjectsHub, req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
   const method = req.method === "HEAD" ? "GET" : req.method;
   for (const route of routes) {
     if (route.method !== method) continue;
@@ -43,16 +47,17 @@ export async function runRoute(service: Service, req: IncomingMessage, res: Serv
       json(res, 403, { error: "That request did not come from the dashboard page." });
       return true;
     }
-    const ctx: RouteContext = {
-      service,
-      req,
-      res,
-      url,
-      match: m.slice(1).map((s) => decodeURIComponent(s)),
-      body: () => readJsonBody(req, res),
-      json: (status, body) => json(res, status, body),
-    };
     try {
+      const ctx: RouteContext = {
+        service: hub.service(url.searchParams.get("project")),
+        hub,
+        req,
+        res,
+        url,
+        match: m.slice(1).map((s) => decodeURIComponent(s)),
+        body: () => readJsonBody(req, res),
+        json: (status, body) => json(res, status, body),
+      };
       await route.handle(ctx);
     } catch (e) {
       if (res.headersSent) return true;

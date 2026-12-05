@@ -102,3 +102,13 @@ export interface UseEvent {
   by?: string;
   note?: string;
 }
+
+/** One project folder in the per-user registry (`<globalRoot>/projects.json`). */
+export interface ProjectEntry {
+  /** Stable id used in dashboard URLs: slug of the folder name, "-", short hash of the full path. */
+  id: string;
+  /** The folder name. */
+  name: string;
+  /** The project folder full path (the folder that holds `.dejafix/`). */
+  root: string;
+}

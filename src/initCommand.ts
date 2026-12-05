@@ -6,6 +6,7 @@ import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { type IO, defaultIO } from "./commands/io.js";
 import { type Change, planInit } from "./init.js";
+import { registerIfProject } from "./registry.js";
 import { ensureRoot, globalRoot } from "./store.js";
 
 export const INIT_USAGE = `Usage: dejafix init [folder] [--global] [--hook] [--yes]
@@ -64,6 +65,7 @@ export async function runInitCommand(args: string[], io: IO = defaultIO(), platf
     }
   }
   for (const c of plan.changes) applyChange(c);
+  if (!global) registerIfProject(root); // so the one dashboard lists this project
   io.out("\nDone. Now connect your AI tool to dejafix:\n");
   const s = plan.snippets;
   io.out(`Claude Code:\n  ${s.claudeCode}\n  or put this in .mcp.json:\n${indent(s.mcpJson)}\n`);

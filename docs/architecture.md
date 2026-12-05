@@ -64,6 +64,15 @@ into `.claude/settings.json`, idempotent); `initCommand.ts` shows the plan, asks
 `hook.ts` handles Claude Code's PostToolUse JSON: only on failure, approved entries, limit 3, never throws.
 `dashboardCommand.ts` runs the dashboard (see below).
 
+## registry.ts
+The per-user list of project folders, `<globalRoot()>/projects.json` (or `$DEJAFIX_REGISTRY`), entries
+`{ id, name, root }` (`ProjectEntry` in types.ts): id = slug of the folder name + "-" + 6 hex of the sha1
+of the path (case-folded on Windows), root = the folder holding `.dejafix/`. `registerProject` is
+idempotent; `removeProject` (path or id) hides it in `<file>.hidden` until registered again;
+`listProjects` skips folders whose `.dejafix` is gone (the file keeps them) and hidden ones. Writes are
+temp file + rename; a missing or broken file is an empty list. `registerIfProject(projectDir)` never
+throws and is what `dejafix init`, `dejafix dashboard` and the MCP server (`serve.ts`) call.
+
 ## Dashboard (src/dashboard/, dashboardCommand.ts)
 `dejafix dashboard [--port n] [--no-open] [--global]` starts `startDashboard` (http.ts) on Node's `http`,
 bound to 127.0.0.1 only. Port 4660 or `DEJAFIX_PORT`, the next free one up to +10; `port: 0` for tests.
@@ -71,6 +80,16 @@ It serves `uiDir` (`dist/ui`; unknown non-/api paths get index.html so client ro
 falls back to index.html) and a JSON API. `views.ts` builds every view from `Service` as pure functions;
 `routes.ts` is the route table (one file per area in `routes/`: info, summary, entries, search, stale);
 `respond.ts` has json/body/token helpers; `watch.ts` the root watcher.
+- Many projects: `projects.ts` (`ProjectsHub`) keeps one `Service` per project (lazy, cached; the project's
+  `.dejafix` plus the shared global runbook). Every `/api` route takes an optional `?project=<id>`; without
+  it the project the dashboard started in, else the first registered one, else a global-only Service.
+  An unknown id answers 404 "No project ...". The registry is read on each request, so projects registered
+  after start work at once. `GET /api/projects` -> `{ projects: [{ id, name, root, counts: { approved,
+  proposed, retired, stale }, current }], global: { root, counts } }`; `POST /api/projects/remove`
+  (`x-dejafix: remove`, body `{ id }`) takes one off the list. `/api/info` has `app`, `version`, `projectId`.
+- Reuse: `dejafix dashboard` first asks `127.0.0.1:<port>/api/info` (`findRunningDashboard`, 1 s timeout;
+  only `app: "dejafix"` counts, the port asked for or 4660..4670); if one answers it registers the project,
+  prints/opens `<url>?project=<id>` and exits 0. Otherwise the next-free-port logic below applies.
 - Routes: GET `/api/info`, `/api/summary`, `/api/entries`, `/api/entries/:scope/:id`, `/api/stale`,
   `/api/events` (SSE); POST `/api/entries` (add), `/api/entries/:scope/:id` (edit), `.../status`,
   `.../merge`, `/api/search`. `scope` query is project|global|all. Thrown "No ..." answers 404, other
@@ -80,8 +99,9 @@ falls back to index.html) and a JSON API. `views.ts` builds every view from `Ser
   token in `x-dejafix-token` (injected into index.html as `<meta name="dejafix-token">`, compared with
   timingSafeEqual) and a localhost Origin with the same port, else 403; JSON only (415), 64 KB max (413).
   `/api` answers are `cache-control: no-store`.
-- Live updates: `/api/events` sends `event: hello`, then `event: change` with `{"scope":"project"|"global"}`
-  when a file in a root or its `log/` changes (100 ms debounce; a missing root is polled every 2 s), and
+- Live updates: `/api/events` sends `event: hello`, then `event: change` with `{"scope":"project"|"global","project":"<id>"|"global"}`
+  when a file in any registered project root, the global root or their `log/` changes (the registry is
+  re-read every 3 s to watch projects registered later) (100 ms debounce; a missing root is polled every 2 s), and
   a `: ping` comment every 25 s. Tool version checks used by "stale" are cached per process (versions.ts).
 
 ## Dashboard page (src/ui/)

@@ -1,10 +1,11 @@
 // Pure functions that build the dashboard's JSON views from the Service. No HTTP in here, so they
 // are easy to test. Tool version checks (which spawn processes) are cached per process in versions.ts.
 import { existsSync } from "node:fs";
-import { relative } from "node:path";
+import { dirname, relative } from "node:path";
 import { rank } from "../match.js";
 import { errorLines, normalizeError } from "../normalize.js";
 import { formatLookup, VERSION } from "../server.js";
+import { projectEntry } from "../registry.js";
 import type { Service } from "../service.js";
 import type { EntryStatus, LookupEvent, Scope, StoredEntry, UseEvent } from "../types.js";
 
@@ -54,7 +55,7 @@ export function infoView(service: Service) {
     const dir = service.store.dir(scope);
     return { dir, exists: existsSync(dir), count: service.store.list(scope).length };
   };
-  return { app: "dejafix", version: VERSION, roots: { project: root("project"), global: root("global") } };
+  return { app: "dejafix", version: VERSION, projectId: projectEntry(dirname(service.store.projectDir)).id, roots: { project: root("project"), global: root("global") } };
 }
 
 const top = <T>(m: Map<string, T>, n: number, count: (v: T) => number) => [...m.entries()].sort((a, b) => count(b[1]) - count(a[1])).slice(0, n);
