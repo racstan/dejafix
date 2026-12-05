@@ -287,7 +287,7 @@ a.t:hover { text-decoration: underline; }
 @media (max-width: 640px) {
   .topbar { gap: var(--s2); padding: 0 var(--s3); }
   .brand .word, .theme-word { display: none; }
-  .search { flex: 1 1 auto; min-width: 0; }
+  .search { display: none; } /* too narrow to type in; Search is in the menu */
   .page { padding: var(--s5) var(--s4) var(--s7); }
   .page-title { font-size: 20px; }
   .review-card { padding: var(--s3) var(--s4); }

@@ -40,7 +40,8 @@ export function SearchPage({ text: initial }: { text: string }) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (text.trim() !== initial.trim()) nav.go({ name: "search", text: text.trim() });
+    // Long pastes stay out of the address bar (and history); short ones can be shared and go back.
+    if (text.trim() !== initial.trim() && text.length <= 2000) nav.go({ name: "search", text: text.trim() });
     else void run(text);
   };
 

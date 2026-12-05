@@ -1,5 +1,5 @@
 // Add a fix by hand. Secrets are replaced before saving, look-alikes are shown first.
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { Scope } from "../types.js";
 import { type SimilarEntry, api } from "./api.js";
 import { Field } from "./entryParts.js";
@@ -21,6 +21,11 @@ export function AddPage({ symptom }: { symptom: string }) {
   const [duplicates, setDuplicates] = useState<SimilarEntry[]>();
   const [error, setError] = useState<string>();
   const [redactions, setRedactions] = useState<string[]>([]);
+  // The save button is at the bottom and the answer shows at the top: scroll up to it.
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (refused || duplicates || error) top.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+  }, [refused, duplicates, error]);
 
   const roots = nav.info?.roots;
   const missing = (s: Scope) => roots !== undefined && !roots[s].exists;
@@ -72,6 +77,7 @@ export function AddPage({ symptom }: { symptom: string }) {
   return (
     <div className="page">
       <PageHead title="Add a fix" sub="Write down a problem you solved, so the next person (or agent) does not have to work it out again." />
+      <div ref={top} />
       <form className="form" onSubmit={submit}>
         {refused && (
           <div className="notice bad prominent" role="alert">

@@ -1,5 +1,5 @@
 // Small pieces every page uses: the navigation context, links, status pills, empty and error states.
-import { type MouseEvent, type ReactNode, createContext, useContext } from "react";
+import { type MouseEvent, type ReactNode, createContext, useContext, useEffect, useRef } from "react";
 import type { EntryStatus, Scope } from "../types.js";
 import type { Info, SummaryData } from "./api.js";
 import { Icon } from "./Icon.js";
@@ -108,8 +108,13 @@ export function Redactions({ kinds }: { kinds: string[] | undefined }) {
 
 /** Inline "Are you sure?" row, Progressor style. */
 export function Confirm({ text, yes, onYes, onNo, busy }: { text: string; yes: string; onYes: () => void; onNo: () => void; busy?: boolean }) {
+  // it may open below the fold (a key press on a long card): bring it into view
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); // braces: newer browsers return a Promise, which React would take for a cleanup
+  }, []);
   return (
-    <div className="inline-confirm" role="group" aria-label="Please confirm">
+    <div ref={ref} className="inline-confirm" role="group" aria-label="Please confirm">
       <span>{text}</span>
       <button type="button" className="btn small" onClick={onYes} disabled={busy}>{yes}</button>
       <button type="button" className="btn ghost small" onClick={onNo} disabled={busy}>Cancel</button>
