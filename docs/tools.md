@@ -3,6 +3,12 @@
 `npx dejafix` (no arguments) runs the MCP server on stdio. It has three tools, each described in one
 line so they cost your agent as little context as possible.
 
+The three together, with real calls: `lookup` finds nothing, the agent works the fix out and calls
+`propose_fix`, the fix shows up live in the dashboard's review queue, a person approves it, and the next
+`lookup` returns it (then `record_use`). Also as [MP4](media/agent-flow.mp4).
+
+![An agent calls lookup, proposes a fix, it appears live in the review queue, is approved, and the next lookup returns it](media/agent-flow.gif)
+
 ## lookup
 
 | Input | |

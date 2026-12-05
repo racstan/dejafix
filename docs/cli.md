@@ -21,6 +21,8 @@ Every command has `--help`.
 default) and prints the MCP config. `--hook` adds the Claude Code hook. `--global` sets up
 `~/.dejafix` (or `$DEJAFIX_HOME`) instead. It lists the changes and asks once; `--yes` skips that.
 
+![dejafix init asks once, creates .dejafix and prints the MCP config](media/cli-init.gif)
+
 ## lookup
 
 ```bash
@@ -31,6 +33,8 @@ npm run dev 2>&1 | dejafix lookup
 Prints the known fixes, best first. `--all` also searches fixes not yet approved; `--json` prints
 machine-readable output. Exit code: **0** something matched, **2** nothing did, **1** usage error.
 
+![npm run dev output piped into dejafix lookup prints the team's fix](media/cli-lookup.gif)
+
 ## add
 
 `dejafix add [--title T] [--symptom S]... [--cause C] [--fix F] [--notes N] [--tag T]... [--global] [--approve] [--force]`
@@ -39,16 +43,22 @@ With no flags it asks for each part. `--symptom` and `--tag` can be repeated. Ne
 *proposed* unless you pass `--approve`. If a similar fix exists it shows it and saves nothing; `--force`
 saves anyway. Secrets are redacted first, and anything that still looks secret is refused.
 
+![dejafix add asks for the title, symptoms, cause, fix, notes and tags, then saves the fix as proposed](media/cli-add.gif)
+
 ## review
 
 `dejafix review` shows each proposed fix and asks: **a**pprove, **r**eject (retire), **s**kip,
 **q**uit. `--list` only lists them.
+
+![dejafix review approves one fix, skips the next and quits](media/cli-review.gif)
 
 ## list, stats
 
 `dejafix list [--status proposed|approved|retired] [--global] [--json]` lists fixes from the project and
 global runbooks (`--global`: only the global one). `dejafix stats [--json]` shows counts, the most-used
 fixes, this week's lookups, the top problems and the lookups nothing matched.
+
+![dejafix stats: counts, most-used fixes, top problems and lookups with no answer](media/cli-stats.gif)
 
 ## dashboard
 

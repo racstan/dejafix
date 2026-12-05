@@ -26,7 +26,7 @@ npm run build && node scripts/make-sample.mjs <a temp folder>
 
 Then, from that folder, with `DEJAFIX_HOME` pointing at its `global-home`, run `node <this repo>/dist/cli.js dashboard`.
 
-The README's screenshots and demo GIF come from `scripts/screenshots.mjs`, which drives headless Edge or Chrome against a running sample dashboard and needs ffmpeg for the GIF.
+The screenshots, GIFs and videos in `docs/media/` come from `scripts/screenshots.mjs` (`npm run build` first). It builds its own sample world (three projects and a global runbook, in a folder whose path shows nothing personal, such as `C:	emp\dejafix-media`), starts a dashboard on it, and drives headless Edge or Chrome; the CLI and the agent's MCP calls really run. It needs ffmpeg for the GIFs and videos. `--only stills,dashboard,cli,agent` (or one GIF's name) redoes a part. Look at every image before you commit it.
 
 ## Rules the code keeps
 

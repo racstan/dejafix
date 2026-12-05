@@ -1,6 +1,7 @@
 // Writes a realistic sample runbook for trying the dashboard (and taking screenshots).
-//   npm run build && node scripts/make-sample.mjs <folder>
-// makes <folder>/.dejafix (the project runbook) and <folder>/global-home (use it as DEJAFIX_HOME), then
+//   npm run build && node scripts/make-sample.mjs <folder> [global-folder]
+// makes <folder>/.dejafix (the project runbook) and <folder>/global-home, or [global-folder] when given
+// (use it as DEJAFIX_HOME), then
 //   cd <folder> && DEJAFIX_HOME=<folder>/global-home node <repo>/dist/cli.js dashboard --no-open
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -20,7 +21,7 @@ const { normalizeError } = await lib("normalize.js");
 
 const root = resolve(target);
 const projectDir = join(root, ".dejafix");
-const globalDir = join(root, "global-home");
+const globalDir = process.argv[3] ? resolve(process.argv[3]) : join(root, "global-home");
 mkdirSync(root, { recursive: true });
 const store = new Store({ projectDir, globalDir });
 const service = new Service(store);

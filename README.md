@@ -4,7 +4,8 @@
 A team-owned runbook of known problems and their fixes, looked up by error text, for AI coding agents and the people who work with them.</p>
 
 <p align="center">
-  <img src="docs/media/demo.gif" alt="An agent hits a port-in-use error, dejafix finds the team's fix, and a person approves a new fix in the review queue" width="900">
+  <img src="docs/media/demo.gif" alt="Pasting a port-in-use error into the dashboard finds the team's fix; then a person approves a fix an agent proposed" width="900">
+  <br><sub>Paste an error, get the team's fix, approve what agents found. (<a href="docs/media/demo.mp4">MP4</a>)</sub>
 </p>
 
 1. **Your AI gets stuck on the same problems again and again:** a port already in use, an expired token giving a 401, a database that isn't running, a shell quoting error.
@@ -95,13 +96,21 @@ The MCP server gives agents three tools, with one-line descriptions to keep thei
 
 With `dejafix init --hook`, Claude Code runs a lookup itself whenever a Bash command fails, and shows any match to the agent before it starts digging.
 
+**Here is the whole loop with real MCP calls.** The agent's build fails and `lookup` knows nothing, so it works the fix out and calls `propose_fix`. The fix appears in the open dashboard at once; a person approves it, and the next lookup for that error returns it.
+
+![An agent calls lookup, finds nothing, proposes a fix; it appears live in the review queue, is approved, and the next lookup returns it](docs/media/agent-flow.gif)
+
+<sub>Also as [MP4](docs/media/agent-flow.mp4). More in [docs/tools.md](docs/tools.md).</sub>
+
 ## The dashboard
 
 `npx dejafix dashboard` opens it in your browser. It updates by itself when files change, and switches between the project runbook, the global one or both.
 
 **One dashboard for all your projects.** Every project where you run `dejafix init` (or where your AI app uses dejafix) joins the list, and the one dashboard at http://localhost:4660 shows them all: switch from the sidebar or the top bar, or see every project at a glance on **All projects**. Running `npx dejafix dashboard` in another project opens it in the dashboard that is already running, instead of starting a second one.
 
-![All projects: a card for each project with its counts, and the global runbook they share](docs/media/projects.png)
+![All projects, opening one, switching from the top bar, folding the sidebar and going dark](docs/media/projects.gif)
+
+<sub>All projects, then billing-api, then docs-site from the top-bar picker; `[` folds the sidebar; the theme button goes dark.</sub>
 
 | | |
 | --- | --- |
@@ -110,9 +119,22 @@ With `dejafix init --hook`, Claude Code runs a lookup itself whenever a Bash com
 | ![Search: paste error output and see ranked matches and what the agent sees](docs/media/search.png) | ![An entry with its fix, use history and similar entries to merge](docs/media/entry.png) |
 | **Search.** Paste any error output and see the matches ranked, exactly as an agent would see them. | **Entry.** View and edit a fix, its use history, and similar entries to merge. |
 
-It also has a form to **add a fix by hand**, a list of **stale fixes** (unused for 90 days, or found on a tool version that has since changed) with a button to retire them, and **light and dark** themes. See [docs/dashboard.md](docs/dashboard.md).
+**Reviewing** takes a click (or a key): approve a fix, or merge a near-duplicate into the entry it repeats.
 
-![The dashboard in dark mode](docs/media/dark.png)
+![Review queue: approving a fix, then merging a near-duplicate into the existing entry](docs/media/review.gif)
+
+| | |
+| --- | --- |
+| ![Add a fix: title, symptoms, cause and fix filled in](docs/media/add.png) | ![Stale: fixes unused for months or found on an older tool version, with Keep and Retire](docs/media/stale.png) |
+| **Add a fix** by hand, and edit any fix in place ([see it](docs/media/add-edit.gif)). | **Stale** fixes: unused for 90 days, or found on a tool version that has since changed. |
+| ![The dashboard in dark mode](docs/media/dark.png) | ![Home with the sidebar folded away](docs/media/sidebar-collapsed.png) |
+| **Light and dark**, following your system or your choice. | **Fold the sidebar** with ☰ or `[` for more room. |
+
+On a phone the sidebar becomes a drawer:
+
+![The dashboard on a phone: Home, the menu drawer and the review queue](docs/media/mobile.png)
+
+See [docs/dashboard.md](docs/dashboard.md).
 
 ## The CLI
 
@@ -128,6 +150,15 @@ dejafix stats                counts, top problems, lookups           [--json]
 ```
 
 Pipe output straight in: `npm run dev 2>&1 | npx dejafix lookup`. `lookup` exits with 0 when something matched and 2 when nothing did, so scripts can use it. More in [docs/cli.md](docs/cli.md).
+
+![npm run dev output piped into dejafix lookup prints the team's fix for the port-in-use error](docs/media/cli-lookup.gif)
+
+| | |
+| --- | --- |
+| ![dejafix init creates .dejafix and prints the MCP config](docs/media/cli-init.gif) | ![dejafix add asks for the title, symptoms, cause and fix](docs/media/cli-add.gif) |
+| **`init`** sets up the runbook and prints your MCP config. | **`add`** asks for each part when run without flags. |
+| ![dejafix review approves one fix, skips one, quits](docs/media/cli-review.gif) | ![dejafix stats shows counts, top problems and lookups with no answer](docs/media/cli-stats.gif) |
+| **`review`** goes through proposed fixes: approve, reject, skip. | **`stats`** shows the most-used fixes and what had no answer. |
 
 ## An entry
 

@@ -17,6 +17,8 @@ It lists what it will change and asks once:
   overwritten) that looks up failed shell commands by itself;
 - prints the MCP config for Claude Code, Cursor and VS Code, the right one for your computer.
 
+![npx dejafix init asks once, creates .dejafix and prints the MCP config](media/cli-init.gif)
+
 Commit `.dejafix/` so your team shares it. `--yes` skips the question; `--global` sets up `~/.dejafix`
 (or `$DEJAFIX_HOME`), a runbook that every project on your computer shares.
 
@@ -47,6 +49,8 @@ npx dejafix dashboard
 The dashboard opens at http://localhost:4660. Fixes agents propose wait in the **Review queue**:
 approve, edit or reject each one. Only approved fixes are returned by `lookup`. See
 [dashboard.md](dashboard.md).
+
+![Review queue: approving a fix, then merging a near-duplicate into the existing entry](media/review.gif)
 
 Prefer the terminal? `npx dejafix review` walks through the same queue.
 

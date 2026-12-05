@@ -123,4 +123,8 @@ network, fonts or CDNs. `src/ui` is type-checked by tsconfig.json but excluded f
   the Cause/Fix/Notes view.
 - Review keys (a, e, r) are handled by `ReviewPage` for the highlighted card; merging always sends the entry
   being folded in as `from` and the one that stays in the URL.
-- `scripts/make-sample.mjs <folder>` writes a sample runbook (from `dist/`) for trying or screenshotting it.
+- `scripts/make-sample.mjs <folder> [global-folder]` writes a sample runbook (from `dist/`) for trying or screenshotting it.
+- `scripts/screenshots.mjs` makes `docs/media/`: it builds a sample world (`scripts/lib/world.mjs`), serves it, drives a
+  headless browser over the DevTools protocol (`lib/cdp.mjs`, `lib/dashboard.mjs`), draws a terminal for the CLI
+  (`lib/terminal.mjs`) and calls the real MCP server for the agent flow. Every process of the world sees the user
+  "Sam" (`lib/sample-user.mjs`), so no account name lands in a picture.
