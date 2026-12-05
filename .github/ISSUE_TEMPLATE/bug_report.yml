@@ -1,0 +1,65 @@
+name: Report a problem
+description: Something in dejafix doesn't work, or setting it up went wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. A few details below make it much quicker to fix.
+        Please remove anything secret from error output before pasting it here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Paste any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      description: The steps, if you know them.
+      placeholder: |
+        1. Run npx dejafix init in a new project
+        2. ...
+  - type: input
+    id: version
+    attributes:
+      label: dejafix version
+      description: "`dejafix --version`, or the version at the bottom of the dashboard's sidebar."
+      placeholder: "The number dejafix --version prints"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system, Node version and browser
+      placeholder: "Windows 11 · Node 22 · Chrome 141"
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - The dashboard
+        - The CLI
+        - The MCP server (in my AI app)
+        - The Claude Code hook
+        - dejafix init
+  - type: dropdown
+    id: client
+    attributes:
+      label: Which AI app do you use?
+      options:
+        - Claude Code
+        - Claude Desktop
+        - Cursor
+        - VS Code (Copilot)
+        - Windsurf
+        - Codex
+        - Another MCP app
+        - None (CLI or dashboard only)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Anything else
+      description: Screenshots, or what your app shows about the `dejafix` server (in Claude Code, the output of `/mcp`).

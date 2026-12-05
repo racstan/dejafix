@@ -186,6 +186,10 @@ The project runbook is `.dejafix/` at the root of your repo. The optional global
 - [Entry format](docs/entry-format.md)
 - [Architecture](docs/architecture.md)
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as [SECURITY.md](SECURITY.md) explains. What changed in each release is in the [changelog](CHANGELOG.md).
+
 ## Later
 
 - Import from and export to [Progressor](https://github.com/racstan/progressor-mcp), so a Progressor project can show its dejafix entries.
@@ -193,4 +197,4 @@ The project runbook is `.dejafix/` at the root of your repo. The optional global
 
 ## License
 
-[MIT](LICENSE.md)
+[MIT](LICENSE.md). If dejafix saves you time, you can [buy me a coffee](https://buymeacoffee.com/rachitasthana).

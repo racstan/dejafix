@@ -11,3 +11,5 @@ A team-owned runbook of known problems and fixes, looked up by symptom. Sibling 
 - Must work on Windows, macOS and Linux: use `node:path`, never hand-built `/` paths.
 - Checks: `npm run typecheck && npm test && npm run build`.
 - How each area works: `docs/architecture.md`.
+- Public repo on GitHub (racstan/dejafix) and an npm package. No Gitea for this project: CI is GitHub
+  Actions only (`.github/workflows/test.yml`).

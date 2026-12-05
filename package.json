@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "Déjà fix: a team-owned runbook of known problems and fixes, looked up by symptom. For AI coding agents and the people who work with them.",
   "author": "Rachit Asthana",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/racstan/dejafix.git"
+  },
+  "homepage": "https://github.com/racstan/dejafix#readme",
+  "bugs": {
+    "url": "https://github.com/racstan/dejafix/issues"
+  },
+  "funding": "https://buymeacoffee.com/rachitasthana",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -13,7 +22,9 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE.md"
+    "LICENSE.md",
+    "CHANGELOG.md",
+    "SECURITY.md"
   ],
   "engines": {
     "node": ">=20"
