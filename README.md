@@ -246,6 +246,6 @@ dejafix is licensed under the [PolyForm Noncommercial License 1.0.0](https://git
 - **Free, no need to ask:** personal use with no commercial application (your own projects, study, research, hobbies), and use by charities, schools, public research bodies and government institutions. You may use, change and share it for these.
 - **Needs a commercial license from the author:** any other use. That includes using it in or for a company, for paid client work, and selling it, hosting it for others, or building a product or service on it, changed or not. A commercial license may come with a fee, which we work out together when you ask. **[Ask for a commercial license](https://github.com/racstan/dejafix/issues/new?template=commercial_license.yml).**
 
-Without that license, commercial use is not allowed. See [LICENSE.md](https://github.com/racstan/dejafix/blob/main/LICENSE.md) for the full terms. Version 0.1.0 was released under the MIT license, and copies of that version keep that license.
+Without that license, commercial use is not allowed. See [LICENSE.md](https://github.com/racstan/dejafix/blob/main/LICENSE.md) for the full terms.
 
 If dejafix saves you time, you can [buy me a coffee](https://buymeacoffee.com/rachitasthana).

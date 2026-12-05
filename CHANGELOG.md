@@ -6,7 +6,7 @@ All notable changes to dejafix.
 
 ## 0.1.1 · License
 
-- **dejafix is now licensed under the [PolyForm Noncommercial License 1.0.0](https://github.com/racstan/dejafix/blob/main/LICENSE.md):** free for personal and other noncommercial use; use in or for a business needs a commercial license from the author. Version 0.1.0 was released under MIT by mistake, and copies of that version keep that license.
+- **dejafix is licensed under the [PolyForm Noncommercial License 1.0.0](https://github.com/racstan/dejafix/blob/main/LICENSE.md):** free for personal and other noncommercial use; use in or for a business needs a commercial license from the author.
 - In the terminal, `dejafix lookup` and `dejafix review` show a fix's commands without Markdown code fences.
 
 ## 0.1.0 · First release
