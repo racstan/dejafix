@@ -71,20 +71,41 @@
   - finished: 2026-12-04T10:38:54.749Z
   - added: 2026-12-04T10:24:44.178Z by AI
   - updated: 2026-12-04T10:38:55.086Z by AI
-- [ ] Dashboard server and API ^t4
+- [x] Dashboard server and API ^t4
   - summary: Node http server on localhost only, JSON routes for entries/review/search/stats/stale, server-sent events on file changes; route tests.
   - code: `src/dashboard/http.ts`
   - code: `src/dashboard/routes.ts`
   - code: `src/dashboard/routes/`
   - code: `src/dashboard/watch.ts`
   - code: `test/`
+  - code: `src/dashboard/respond.ts`
+  - code: `src/dashboard/views.ts`
+  - code: `src/dashboardCommand.ts`
+  - code: `src/service.ts`
+  - code: `test/dashboard.test.ts`
+  - code: `docs/architecture.md`
+  - helper: Sonnet
+  - helper branch: t4-dashboard-api
+  - commits: 5a0cd60 6e1aa02
+  - branch: main
+  - tests: 98 passed; live: token-less POST 403, bad Host 403
   - estimate: 2h
+  - time spent: 7m
+  - started: 2026-12-05T02:05:47.907Z
+  - finished: 2026-12-05T02:12:42.707Z
   - added: 2026-12-04T10:24:44.178Z by AI
-- [ ] Dashboard UI ^t5
+  - updated: 2026-12-05T02:12:42.836Z by AI
+- [/] Dashboard UI ^t5
+  - state: with a helper
   - summary: React 19 pages in Progressor's look: Home, Review queue, Search, Entry, Add, Stale; project/global switch, light/dark.
   - code: `src/ui/`
+  - helper: Sonnet
+  - helper branch: t5-dashboard-ui
   - estimate: 4h
+  - timing since: 2026-12-05T02:12:42.708Z
+  - started: 2026-12-05T02:12:42.708Z
   - added: 2026-12-04T10:24:44.178Z by AI
+  - updated: 2026-12-05T02:12:42.709Z by AI
 - [ ] README, docs, screenshots, demo GIF ^t6
   - summary: README with screenshots, MCP snippets and example entry; docs/ folder like Progressor's.
   - code: `README.md`

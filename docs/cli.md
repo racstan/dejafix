@@ -62,4 +62,3 @@ free port. Ctrl+C stops it. See [dashboard.md](dashboard.md).
 | --- | --- |
 | `DEJAFIX_HOME` | Where the global runbook lives (default `~/.dejafix`). |
 | `DEJAFIX_PORT` | The dashboard's port (default 4848). |
-| `NO_COLOR` | Plain output. |
