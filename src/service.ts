@@ -15,6 +15,21 @@ export interface LookupOptions {
   /** "mcp", "cli", "dashboard" or "hook". */
   via: string;
   scope?: Scope | "all";
+  /** false skips the lookup log (dashboard searches). Default true. */
+  log?: boolean;
+}
+export interface EntryPatch {
+  title?: string;
+  symptoms?: string[];
+  tags?: string[];
+  cause?: string;
+  fix?: string;
+  notes?: string;
+}
+export interface UpdateResult {
+  saved?: StoredEntry;
+  redactions: string[];
+  refused?: string;
 }
 export type ProposeInput = NewEntry & { scope?: Scope; force?: boolean };
 export interface ProposeResult {
@@ -48,7 +63,7 @@ export class Service {
     const pool = all.filter((e) => e.status === "approved" || (opts.includeProposed && e.status === "proposed"));
     const matches = rank(text, pool, { limit: opts.limit ?? 5 });
     const query = normalizeError(redact(text).text).slice(0, 300);
-    if (query) {
+    if (query && opts.log !== false) {
       const at = new Date().toISOString();
       for (const s of ["project", "global"] as const) {
         if (scope !== "all" && scope !== s) continue;
@@ -85,6 +100,47 @@ export class Service {
   /** For people: like propose, but the status can be approved. */
   add(input: ProposeInput & { status?: EntryStatus }): ProposeResult {
     return this.propose(input);
+  }
+
+  /** Edits text fields of an entry: every field is redacted first, and nothing is written when one is refused. */
+  update(scope: Scope, id: string, patch: EntryPatch): UpdateResult {
+    const cur = this.store.get(scope, id);
+    if (!cur) throw new Error(`No ${scope} entry with id "${id}"`);
+    const str = (k: keyof EntryPatch): string | undefined => {
+      const v = patch[k];
+      if (v === undefined) return undefined;
+      if (typeof v !== "string") throw new Error(`${k} must be text`);
+      return v;
+    };
+    const list = (k: "symptoms" | "tags"): string[] | undefined => {
+      const v = patch[k];
+      if (v === undefined) return undefined;
+      if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) throw new Error(`${k} must be a list of text`);
+      return v.map((x) => x.trim()).filter(Boolean);
+    };
+    const title = str("title")?.trim();
+    if (title === "") throw new Error("A title is required");
+    const symptoms = list("symptoms");
+    if (symptoms && symptoms.length === 0) throw new Error("At least one symptom is required");
+    const tags = list("tags");
+    const kinds = new Set<string>();
+    let refused: string | undefined;
+    const one = (s: string): string => {
+      const r = redact(s);
+      for (const k of r.redactions) kinds.add(k);
+      refused ??= r.refused;
+      return r.text;
+    };
+    const out: Parameters<Store["update"]>[2] = {};
+    if (title !== undefined) out.title = one(title);
+    if (symptoms) out.symptoms = symptoms.map(one);
+    if (tags) out.tags = tags.map(one);
+    for (const k of ["cause", "fix", "notes"] as const) {
+      const v = str(k);
+      if (v !== undefined) out[k] = one(v);
+    }
+    if (refused) return { redactions: [...kinds], refused };
+    return { saved: this.store.update(scope, id, out), redactions: [...kinds] };
   }
 
   recordUse(id: string, opts: { worked?: boolean; scope?: Scope; by?: string; note?: string } = {}): StoredEntry {
