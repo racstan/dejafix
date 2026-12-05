@@ -83,3 +83,22 @@ falls back to index.html) and a JSON API. `views.ts` builds every view from `Ser
 - Live updates: `/api/events` sends `event: hello`, then `event: change` with `{"scope":"project"|"global"}`
   when a file in a root or its `log/` changes (100 ms debounce; a missing root is polled every 2 s), and
   a `: ping` comment every 25 s. Tool version checks used by "stale" are cached per process (versions.ts).
+
+## Dashboard page (src/ui/)
+React 19, bundled by `scripts/build-ui.mjs` into `dist/ui` (app.js, styles.css, index.html, favicon.svg); no
+network, fonts or CDNs. `src/ui` is type-checked by tsconfig.json but excluded from the published TS build.
+- Pure modules (tested in `test/ui.test.ts`): `route.ts` (path + `?scope=` / `?text=` / `?symptom=`),
+  `api.ts` (typed client; every POST sends `x-dejafix: <kind>` and the page token from
+  `<meta name="dejafix-token">`; add/edit hand 409/422 back as results), `markdown.tsx` (React elements only,
+  never raw HTML, links shown as text), `theme.ts` (`dejafix.theme` = system|light|dark, `<html data-theme>` =
+  vibrant|dark), `format.ts`.
+- `live.ts`: one shared EventSource on `/api/events`, closed while the tab is hidden; `change` makes
+  `useResource` (`useResource.ts`) fetch again quietly. The live dot is green when connected, red when lost.
+- `App.tsx`: top bar (scope switch Project/Global/Both, search, live dot, theme), sidebar with counts, and
+  client-side routing with `history.pushState` (the server answers index.html for any non-API path).
+  `parts.tsx` holds the nav context and shared pieces; one file per page (`HomePage`, `ReviewPage`,
+  `SearchPage`, `EntryPage`, `EntriesPage`, `AddPage`, `StalePage`). `entryParts.tsx` is the edit form and
+  the Cause/Fix/Notes view.
+- Review keys (a, e, r) are handled by `ReviewPage` for the highlighted card; merging always sends the entry
+  being folded in as `from` and the one that stays in the URL.
+- `scripts/make-sample.mjs <folder>` writes a sample runbook (from `dist/`) for trying or screenshotting it.
