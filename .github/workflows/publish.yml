@@ -1,0 +1,29 @@
+# Publishes to npm when a GitHub release is published, through npm trusted publishing (OIDC): no npm
+# token is stored anywhere. npm checks that the run comes from this workflow in racstan/dejafix, in
+# the "npm" environment. prepublishOnly runs typecheck, tests and build first.
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: The release tag matches package.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+      - run: npm ci
+      - run: npm publish

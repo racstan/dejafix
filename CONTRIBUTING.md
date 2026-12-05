@@ -40,3 +40,9 @@ The screenshots, GIFs and videos in `docs/media/` come from `scripts/screenshots
 - Keep each pull request to one change, and say what changed and how you tested it.
 - Add or update tests for logic; for a dashboard change, add before and after screenshots.
 - Add a line to `CHANGELOG.md` under "Unreleased".
+
+## Releasing (maintainer)
+
+1. Bump `version` in `package.json` (`npm install --package-lock-only` updates the lock file) and add its section to `CHANGELOG.md`.
+2. Commit, push, and wait for CI.
+3. Publish a GitHub release whose tag is `v` plus that version (`v0.1.2`). The `Publish` workflow (`.github/workflows/publish.yml`) checks the tag matches, runs the checks and publishes to npm through trusted publishing, so no npm token is needed.
