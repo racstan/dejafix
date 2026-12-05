@@ -62,7 +62,7 @@ export function EntryPage({ scope, id }: { scope: Scope; id: string }) {
           !editing && (
             <>
               {e.status === "proposed" && <button type="button" className="btn" disabled={busy} onClick={() => void setStatus("approved")}><Icon name="check" size={14} /> Approve</button>}
-              {e.status === "approved" && <button type="button" className="btn ghost" disabled={busy} onClick={() => void setStatus("proposed")}>Back to review</button>}
+              {e.status === "approved" && <button type="button" className="btn ghost" disabled={busy} onClick={() => void setStatus("proposed")}>Send back to review</button>}
               {e.status === "retired" && <button type="button" className="btn ghost" disabled={busy} onClick={() => void setStatus("approved")}>Approve again</button>}
               <button type="button" className="btn ghost" disabled={busy} onClick={() => setEditing(true)}><Icon name="edit" size={14} /> Edit</button>
               {e.status !== "retired" && <button type="button" className="btn ghost" disabled={busy} onClick={() => setRetiring(true)}>Retire</button>}
