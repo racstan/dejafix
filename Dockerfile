@@ -23,7 +23,8 @@ COPY --from=build /app/dist ./dist
 COPY LICENSE.md README.md ./
 
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="dejafix" \
+LABEL io.modelcontextprotocol.server.name="io.github.racstan/dejafix" \
+      org.opencontainers.image.title="dejafix" \
       org.opencontainers.image.description="A team-owned runbook of known problems and fixes, looked up by symptom. Free for personal and other noncommercial use." \
       org.opencontainers.image.source="https://github.com/racstan/dejafix" \
       org.opencontainers.image.url="https://github.com/racstan/dejafix#readme" \

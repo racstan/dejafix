@@ -1,8 +1,9 @@
 # Publishes a release when a GitHub release is published: to npm through npm trusted publishing (OIDC,
 # no npm token stored anywhere; npm checks that the run comes from this workflow in racstan/dejafix, in
 # the "npm" environment, and prepublishOnly runs typecheck, tests and build first), then the Docker
-# image. "Run workflow" on the Actions tab publishes the Docker image for the version in package.json;
-# a version already published is skipped, so a run can be repeated safely.
+# image, then the entry in the official MCP Registry (io.github.racstan/dejafix, signed in through GitHub).
+# "Run workflow" on the Actions tab publishes the Docker image and the Registry entry for the version in
+# package.json; a version already published is skipped, so a run can be repeated safely.
 name: Publish
 
 on:
@@ -31,6 +32,15 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+      - name: server.json matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          node -e '
+            const s = require("./server.json"), p = require("./package.json"), v = p.version;
+            const npm = s.packages.find(x => x.registryType === "npm"), oci = s.packages.find(x => x.registryType === "oci");
+            const bad = [s.version !== v && "version", npm.version !== v && "npm package version",
+              oci.identifier !== "ghcr.io/racstan/dejafix:" + v && "Docker image tag", p.mcpName !== s.name && "mcpName"].filter(Boolean);
+            if (bad.length) { console.error("::error::server.json does not match package.json " + v + ": " + bad.join(", ")); process.exit(1); }'
       - run: npm ci
       - run: npm publish
 
@@ -118,3 +128,32 @@ jobs:
           repository: rachitasthana/dejafix
           short-description: A team-owned runbook of known problems and fixes, looked up by symptom. Free for noncommercial use.
           readme-filepath: docs/dockerhub.md
+
+  # The MCP Registry checks that the npm package's mcpName and the Docker image's
+  # io.modelcontextprotocol.server.name label both match server.json's name, so it runs after both.
+  registry:
+    needs: [npm, docker]
+    if: always() && needs.docker.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # the MCP Registry sign-in through GitHub
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL -o mcp-publisher.tar.gz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/mcp-publisher_linux_amd64.tar.gz
+          echo "a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc  mcp-publisher.tar.gz" | sha256sum -c -
+          tar xzf mcp-publisher.tar.gz mcp-publisher
+      - name: Publish to the MCP Registry
+        run: |
+          version=$(node -p "require('./package.json').version")
+          name=$(node -p "encodeURIComponent(require('./server.json').name)")
+          # Ask for this exact version: the search listing is cached and can lag behind.
+          status=$(curl -s -o /dev/null -w "%{http_code}" "https://registry.modelcontextprotocol.io/v0/servers/$name/versions/$version")
+          if [ "$status" = "200" ]; then
+            echo "Version $version is already in the MCP Registry."
+          else
+            ./mcp-publisher login github-oidc
+            ./mcp-publisher publish
+          fi

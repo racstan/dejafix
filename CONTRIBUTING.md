@@ -43,6 +43,6 @@ The screenshots, GIFs and videos in `docs/media/` come from `scripts/screenshots
 
 ## Releasing (maintainer)
 
-1. Bump `version` in `package.json` (`npm install --package-lock-only` updates the lock file) and add its section to `CHANGELOG.md`.
+1. Bump `version` in `package.json` (`npm install --package-lock-only` updates the lock file) and in `server.json` (its `version`, the npm package's `version` and the Docker image's tag), and add its section to `CHANGELOG.md`.
 2. Commit, push, and wait for CI.
-3. Publish a GitHub release whose tag is `v` plus that version (`v0.1.2`). The `Publish` workflow (`.github/workflows/publish.yml`) checks the tag matches, runs the checks and publishes to npm through trusted publishing, so no npm token is needed.
+3. Publish a GitHub release whose tag is `v` plus that version (`v0.1.2`). The `Publish` workflow (`.github/workflows/publish.yml`) checks the tag matches, runs the checks and publishes to npm through trusted publishing, so no npm token is needed. It then publishes the Docker image and the entry in the official MCP Registry (`io.github.racstan/dejafix`).
