@@ -8,6 +8,8 @@
 <p align="center"><b>Déjà fix: "we've seen this error before."</b><br>
 A team-owned runbook of known problems and their fixes, looked up by error text, for AI coding agents and the people who work with them.</p>
 
+<p align="center">Website: <a href="https://dejafix.racstan.dev"><b>dejafix.racstan.dev</b></a></p>
+
 <p align="center"><b>Free for personal use.</b> Using it in a business, or selling, hosting or building a product on it, needs a license from the author, which may come with a fee that we agree on together: <a href="https://github.com/racstan/dejafix/issues/new?template=commercial_license.yml">ask for one</a>.</p>
 
 <p align="center">
