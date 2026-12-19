@@ -83,6 +83,16 @@ or in `.mcp.json` at the root of your project:
 
 On Windows, use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "dejafix"]` (and `claude mcp add dejafix -- cmd /c npx -y dejafix`). `dejafix init` prints the right one for your computer.
 
+### Run it with Python
+
+No Node installed? The same program is on PyPI as `dejafix-mcp` (the name `dejafix` there belongs to an unrelated project), and it brings its own Node.js. The command it installs is `dejafix`.
+
+```bash
+pipx install dejafix-mcp                 # then: dejafix init, dejafix dashboard
+uvx --from dejafix-mcp dejafix init      # or run it once, with no install
+claude mcp add dejafix -- uvx --from dejafix-mcp dejafix
+```
+
 ### Run it with Docker
 
 Would you rather not install Node? dejafix also comes as a Docker image, `ghcr.io/racstan/dejafix` (also on Docker Hub as `rachitasthana/dejafix`), for `linux/amd64` and `linux/arm64`. Your AI app starts a container for each conversation, so you save the command once. Your project folder is mounted into the container, because that is where `.dejafix/` is kept; the global runbook and the project list go in the `dejafix-data` volume.

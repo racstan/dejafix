@@ -1,0 +1,47 @@
+# The Python package of dejafix, published on PyPI as dejafix-mcp (the name "dejafix" there belongs to
+# someone else). It is the same program as on npm, run with Node from the nodejs-wheel-binaries package,
+# so `uvx --from dejafix-mcp dejafix` works with no Node installed. The command it installs is `dejafix`.
+# Build it with `npm run build:python` from the repository's folder, never from here directly:
+# that script puts the built program in src/dejafix_mcp/app and writes the version.
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dejafix-mcp"
+dynamic = ["version"]
+description = "Déjà fix: a team-owned runbook of known problems and fixes, looked up by symptom. For AI coding agents and the people who work with them."
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE.md"]
+authors = [{ name = "Rachit Asthana" }]
+requires-python = ">=3.9"
+dependencies = ["nodejs-wheel-binaries>=20"]
+keywords = ["mcp", "mcp-server", "model-context-protocol", "runbook", "troubleshooting", "known-issues", "claude-code", "cursor"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/racstan/dejafix#readme"
+Source = "https://github.com/racstan/dejafix"
+Issues = "https://github.com/racstan/dejafix/issues"
+
+[project.scripts]
+dejafix = "dejafix_mcp:main"
+
+[tool.hatch.version]
+path = "src/dejafix_mcp/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dejafix_mcp"]
+# app/ and _version.py are made by the build script and kept out of git, so name them here.
+artifacts = ["src/dejafix_mcp/app/**", "src/dejafix_mcp/_version.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/dejafix_mcp", "README.md", "LICENSE.md"]
+artifacts = ["src/dejafix_mcp/app/**", "src/dejafix_mcp/_version.py"]
