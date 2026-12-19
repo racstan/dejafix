@@ -1,7 +1,8 @@
 # Publishes a release when a GitHub release is published: to npm through npm trusted publishing (OIDC,
 # no npm token stored anywhere; npm checks that the run comes from this workflow in racstan/dejafix, in
-# the "npm" environment, and prepublishOnly runs typecheck, tests and build first), then the Docker
-# image, then the entry in the official MCP Registry (io.github.racstan/dejafix, signed in through GitHub).
+# the "npm" environment, and prepublishOnly runs typecheck, tests and build first), then the same program
+# to PyPI as dejafix-mcp (PyPI Trusted Publishing; "dejafix" on PyPI is someone else's, and the command
+# it installs is still dejafix), then the Docker image, then the entry in the official MCP Registry (io.github.racstan/dejafix, signed in through GitHub).
 # "Run workflow" on the Actions tab publishes the Docker image and the Registry entry for the version in
 # package.json; a version already published is skipped, so a run can be repeated safely.
 name: Publish
@@ -43,6 +44,55 @@ jobs:
             if (bad.length) { console.error("::error::server.json does not match package.json " + v + ": " + bad.join(", ")); process.exit(1); }'
       - run: npm ci
       - run: npm publish
+
+  # The Python package: the same program, bundled with its production node_modules and run with Node from
+  # nodejs-wheel-binaries. A version already on PyPI is skipped. A missing PyPI publisher only warns, so
+  # it never fails the release.
+  pypi:
+    name: PyPI
+    needs: npm
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # PyPI Trusted Publishing
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Already on PyPI?
+        id: published
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/dejafix-mcp/$version/json")" = "200" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "dejafix-mcp $version is already on PyPI: skipping PyPI."
+          fi
+      - if: steps.published.outputs.skip != 'true'
+        run: npm ci
+      - name: Build the Python package
+        if: steps.published.outputs.skip != 'true'
+        run: |
+          npm run build:python
+          python -m pip install --quiet build==1.3.0
+          python -m build python
+          py=$(python -c "import runpy; print(runpy.run_path('python/src/dejafix_mcp/_version.py')['__version__'])")
+          echo "Built dejafix-mcp $py for PyPI."
+      - name: Publish to PyPI
+        id: publish
+        if: steps.published.outputs.skip != 'true'
+        continue-on-error: true # a missing PyPI publisher must not fail the release; the warning below says what to do
+        uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          packages-dir: python/dist/
+      - name: PyPI was skipped
+        if: steps.publish.outcome == 'failure'
+        run: |
+          echo "::warning::Publishing to PyPI failed. If this is the first release, add a pending publisher on pypi.org (project dejafix-mcp, owner racstan, repository dejafix, workflow publish.yml) and re-run this workflow."
 
   # The image for linux/amd64 and linux/arm64, tagged with the version and latest, on ghcr.io and on
   # Docker Hub (rachitasthana/dejafix; needs the DOCKERHUB_TOKEN secret, else Docker Hub is skipped with
